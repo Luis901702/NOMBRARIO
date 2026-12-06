@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F7C8A">
+<title>Nombrario: la Isla de los Nombres</title>
+<style>
+/* ===== Tokens ===== */
+:root{
+  --mar:#0F7C8A; --mar-osc:#0A5C67; --espuma:#CFF3EE; --arena:#FFE9B0; --arena-osc:#F2CF7A;
+  --papel:#FFFDF7; --tinta:#22264B; --tinta-suave:#4A4F7A; --hibisco:#E5487A; --mango:#FFA928; --hoja:#2FA35A;
+  --sombra:0 3px 0 rgba(34,38,75,.18);
+  --radio:14px;
+  --ui:"Avenir Next","Avenir","Trebuchet MS","Segoe UI",system-ui,sans-serif;
+  --foco:0 0 0 4px #FFFDF7,0 0 0 8px var(--hibisco);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:var(--ui);color:var(--tinta);background:var(--espuma);-webkit-tap-highlight-color:transparent;overflow:hidden;font-size:18px;line-height:1.4}
+body::before{content:"";position:fixed;inset:0;z-index:-1;
+  background:
+   radial-gradient(ellipse 60px 14px at 20% 30%,rgba(255,255,255,.55) 60%,transparent 61%),
+   radial-gradient(ellipse 80px 16px at 75% 18%,rgba(255,255,255,.5) 60%,transparent 61%),
+   radial-gradient(ellipse 70px 14px at 60% 80%,rgba(255,255,255,.5) 60%,transparent 61%),
+   radial-gradient(ellipse 50px 12px at 10% 85%,rgba(255,255,255,.5) 60%,transparent 61%),
+   linear-gradient(180deg,#BFEDE7,#8FD8D2);}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+button:focus-visible,[tabindex]:focus-visible,input:focus-visible,textarea:focus-visible{outline:none;box-shadow:var(--foco);border-radius:10px}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+#topbar{display:flex;align-items:center;gap:10px;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));min-height:62px}
+#topbar[hidden]{display:none}
+#stage{flex:1;position:relative;overflow:auto;padding:8px 14px 120px;-webkit-overflow-scrolling:touch}
+.screen{max-width:1100px;margin:0 auto;animation:entra .35s ease-out}
+@keyframes entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ===== Botones ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:10px 22px;border-radius:16px;background:var(--mango);color:var(--tinta);font-weight:800;font-size:1.15rem;box-shadow:0 5px 0 #C97A0A;transition:transform .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #C97A0A}
+.btn.sec{background:var(--papel);box-shadow:0 5px 0 #B9B4A3}
+.btn.mar{background:var(--mar);color:#fff;box-shadow:0 5px 0 var(--mar-osc)}
+.btn.peq{min-height:44px;padding:6px 14px;font-size:1rem}
+.icono{width:52px;height:52px;border-radius:50%;background:var(--papel);display:inline-grid;place-items:center;box-shadow:var(--sombra);flex:none}
+.icono svg{width:28px;height:28px}
+.chip-pts{display:inline-flex;align-items:center;gap:6px;background:var(--papel);border-radius:30px;padding:6px 14px;font-weight:800;box-shadow:var(--sombra)}
+.spacer{flex:1}
+
+/* ===== Papel con cinta (paneles) ===== */
+.papel{position:relative;background:var(--papel);border-radius:6px;padding:22px;box-shadow:0 2px 0 rgba(34,38,75,.12),0 12px 24px -12px rgba(34,38,75,.35)}
+.papel::before,.papel::after{content:"";position:absolute;top:-10px;width:86px;height:22px;background:rgba(255,233,176,.85);border-left:2px dashed rgba(0,0,0,.06);border-right:2px dashed rgba(0,0,0,.06)}
+.papel::before{left:18px;transform:rotate(-4deg)}
+.papel::after{right:18px;transform:rotate(5deg)}
+h1,h2,h3{margin:0 0 .4em;line-height:1.15}
+h2{font-size:clamp(1.4rem,3.4vw,2rem)}
+
+/* ===== Letras de collage ===== */
+.tile{display:inline-grid;place-items:center;min-width:1.25em;height:1.45em;padding:0 .14em;margin:.06em;background:var(--bg,#fff);color:var(--fg,#22264B);font-weight:800;rotate:var(--rot,0deg);clip-path:var(--clip);box-shadow:var(--sombra);line-height:1;user-select:none;-webkit-user-select:none}
+.palabra{display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center}
+.palabra .hueco{display:inline-block;width:.5em}
+.t-xl{font-size:clamp(2.4rem,8vw,4.6rem)}
+.t-l{font-size:clamp(1.9rem,6vw,3.2rem)}
+.t-m{font-size:clamp(1.4rem,4vw,2rem)}
+.t-s{font-size:1.1rem}
+button.tile{cursor:pointer;transition:transform .1s}
+button.tile:active{transform:scale(.92)}
+button.tile.pista{animation:latido .8s ease-in-out infinite}
+@keyframes latido{50%{transform:scale(1.18)}}
+
+/* ===== Portada ===== */
+.portada{text-align:center;padding-top:4vh}
+.portada .titulo .tile{animation:cae .7s cubic-bezier(.2,.9,.3,1.3) both}
+@keyframes cae{from{transform:translateY(-70vh) rotate(40deg);opacity:0}to{transform:none;opacity:1}}
+.portada p.sub{font-size:clamp(1.2rem,3.4vw,1.7rem);font-weight:700;margin:.4em 0 1.2em;color:var(--mar-osc)}
+.isla-mini{width:min(420px,80vw);margin:0 auto 18px;display:block}
+
+/* ===== Perfiles ===== */
+.lista-perfiles{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin:18px 0}
+.perfil{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 16px;background:var(--papel);border-radius:12px;box-shadow:var(--sombra);min-width:150px}
+.perfil svg.retrato{width:74px;height:74px}
+
+/* ===== Teclado ===== */
+.teclado{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px;max-width:760px;margin:16px auto}
+.teclado button{height:56px;border-radius:10px;background:var(--papel);font-size:1.5rem;font-weight:800;box-shadow:0 4px 0 #CFC9B6}
+.teclado button:active{transform:translateY(3px);box-shadow:0 1px 0 #CFC9B6}
+.nombre-vivo{min-height:1.7em;display:flex;justify-content:center;align-items:center}
+
+/* ===== Mapa ===== */
+.mapa{position:relative;width:100%;max-width:1000px;margin:0 auto;aspect-ratio:16/10}
+.mapa.vertical{aspect-ratio:3/4;max-width:520px}
+.mapa svg.fondo{position:absolute;inset:0;width:100%;height:100%}
+.lugar{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px;min-width:110px}
+.lugar .casa{width:clamp(64px,10vw,96px);height:clamp(64px,10vw,96px);border-radius:50%;background:var(--papel);display:grid;place-items:center;box-shadow:0 5px 0 rgba(34,38,75,.25);border:4px solid var(--tinta)}
+.lugar .casa svg{width:60%;height:60%}
+.lugar .rotulo{background:var(--tinta);color:#fff;font-weight:800;padding:4px 10px;border-radius:8px;font-size:clamp(.8rem,1.8vw,1rem);white-space:nowrap}
+.lugar .est{font-size:.95rem;padding:2px 10px}
+.lugar.bloq .casa{filter:grayscale(1);opacity:.6;border-style:dashed}
+.lugar.bloq .rotulo{background:#7A7E9C}
+.lugar.nuevo .casa{animation:latido 1.4s ease-in-out infinite}
+
+/* ===== Modal ===== */
+.velo{position:fixed;inset:0;background:rgba(34,38,75,.45);display:grid;place-items:center;z-index:50;padding:16px;animation:entra .2s}
+.modal{max-width:640px;width:100%;max-height:88vh;overflow:auto}
+.niveles{display:grid;gap:12px;margin-top:12px}
+.nivel{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:12px;background:#fff;box-shadow:var(--sombra);text-align:left;width:100%}
+.nivel .num{width:44px;height:44px;border-radius:50%;background:var(--mar);color:#fff;font-weight:800;display:grid;place-items:center;font-size:1.3rem;flex:none}
+.nivel[disabled]{opacity:.55;cursor:not-allowed}
+.nivel .est{margin-left:auto;font-size:1.2rem;white-space:nowrap}
+
+/* ===== Escena de juego ===== */
+.cabeza{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.cabeza h2{margin:0}
+.puntos-prog{display:flex;gap:6px;margin-left:auto}
+.puntos-prog i{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--tinta)}
+.puntos-prog i.ok{background:var(--hoja)}
+.puntos-prog i.act{background:var(--mango)}
+.mesa{display:flex;flex-direction:column;align-items:center;gap:14px}
+.modelo{min-height:1.6em}
+.ranuras{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:12px 14px;background:rgba(255,255,255,.6);border-radius:14px;border:3px dashed var(--tinta-suave)}
+.ranura{width:1.35em;height:1.6em;border-bottom:5px solid var(--tinta);display:grid;place-items:center;position:relative}
+.ranura .guia{color:rgba(34,38,75,.22);font-weight:800}
+.ranura .tile{position:absolute;margin:0}
+.ranura.hueco{border:0;width:.6em}
+.bandeja{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:14px;max-width:820px}
+.abc{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;max-width:900px;font-weight:800}
+.abc span{width:30px;height:34px;display:grid;place-items:center;border-radius:6px;background:rgba(255,255,255,.55);color:rgba(34,38,75,.45);font-size:1.05rem}
+.abc span.usa{background:#fff;color:var(--tinta);box-shadow:inset 0 -4px 0 var(--mango)}
+.abc span.lista{background:var(--hoja);color:#fff;box-shadow:none}
+.retrato{width:90px;height:90px;display:block}
+.acciones{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+
+/* Tarjetas de personaje */
+.personas{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.persona{display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--papel);border-radius:12px;padding:10px 12px;box-shadow:var(--sombra);min-width:118px}
+.persona .nom{font-weight:800;font-size:1.35rem}
+.persona .retrato{width:72px;height:72px}
+.persona.elegida{outline:4px solid var(--mango)}
+.persona.lista{opacity:.35;pointer-events:none}
+
+/* Barco */
+.barco{position:relative;width:min(460px,92vw);margin:0 auto}
+.barco svg{width:100%;display:block}
+.barco .vela-letra{position:absolute;left:50%;top:10%;transform:translateX(-50%)}
+.barco .pasaje{position:absolute;left:14%;right:14%;bottom:30%;display:flex;justify-content:center;gap:4px}
+.barco .pasaje svg{width:46px;height:46px}
+.barco.zarpa{animation:zarpa 1.2s ease-in forwards}
+@keyframes zarpa{to{transform:translateX(110vw) rotate(4deg)}}
+
+/* Zonas */
+.zonas{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;max-width:820px}
+.zona{background:var(--arena);border-radius:50% 50% 40% 40%/60% 60% 40% 40%;padding:18px 8px;font-weight:800;font-size:1.15rem;box-shadow:0 6px 0 var(--arena-osc);min-height:96px}
+.zona small{display:block;font-weight:600;font-size:.85rem;color:var(--tinta-suave)}
+
+/* Buzones */
+.buzones{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;width:100%;max-width:860px}
+.buzon{display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--papel);border-radius:12px;padding:10px;box-shadow:var(--sombra)}
+.buzon svg.caja{width:64px;height:64px}
+.buzon .nom{font-weight:800;font-size:1.25rem}
+.sobre{display:inline-flex;flex-direction:column;align-items:center;gap:4px;background:#fff;padding:12px 26px 16px;border-radius:6px;box-shadow:0 8px 18px -8px rgba(34,38,75,.5);border:3px solid var(--tinta)}
+.objeto{display:flex;flex-direction:column;align-items:center;gap:6px}
+.objeto svg{width:120px;height:120px}
+.etiqueta{background:#fff;border:3px solid var(--tinta);border-radius:8px;padding:4px 14px;font-weight:800;font-size:1.5rem;rotate:-3deg}
+
+/* Memorama */
+.memo{display:grid;grid-template-columns:repeat(4,minmax(70px,140px));gap:12px;justify-content:center}
+.carta{aspect-ratio:3/4;border-radius:12px;perspective:600px;position:relative}
+.carta .cara{position:absolute;inset:0;border-radius:12px;display:grid;place-items:center;backface-visibility:hidden;transition:transform .35s;box-shadow:var(--sombra);font-weight:800;font-size:clamp(1rem,3vw,1.5rem);padding:4px;text-align:center}
+.carta .dorso{background:var(--mar);color:#fff}
+.carta .frente{background:var(--papel);transform:rotateY(180deg)}
+.carta.vuelta .dorso{transform:rotateY(180deg)}
+.carta.vuelta .frente{transform:rotateY(360deg)}
+.carta.par .frente{background:#DFF5D8}
+
+/* Estante / Orden alfabético */
+.estante{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:14px 12px 10px;background:linear-gradient(#fff0,#fff0 calc(100% - 16px),#B7834A calc(100% - 16px));border-radius:8px;min-height:120px;width:100%;max-width:900px}
+.lomo{width:110px;height:96px;border:3px dashed var(--tinta-suave);border-radius:6px;display:grid;place-items:center;background:rgba(255,255,255,.5)}
+.lomo .persona{transform:scale(.85)}
+
+/* Página del Nombrario */
+.hoja{background:var(--papel);border-radius:6px;padding:22px 26px;box-shadow:0 12px 24px -12px rgba(34,38,75,.4);max-width:640px;margin:0 auto;position:relative}
+.hoja .fila{display:grid;grid-template-columns:150px 1fr;gap:10px;padding:10px 0;border-bottom:2px dotted #D9D2BC;align-items:center}
+.hoja .fila b{color:var(--mar-osc)}
+.opciones{display:flex;flex-wrap:wrap;gap:8px}
+.op{padding:10px 14px;border-radius:30px;background:#fff;border:3px solid var(--tinta-suave);font-weight:700}
+.op[aria-pressed="true"]{background:var(--hoja);border-color:var(--hoja);color:#fff}
+input.texto,textarea.texto,select.texto{width:100%;font:inherit;font-size:1.1rem;padding:10px 12px;border-radius:10px;border:3px solid var(--tinta-suave);background:#fff;color:var(--tinta)}
+.libro-nav{display:flex;gap:12px;justify-content:center;align-items:center;margin-top:14px}
+
+/* Guía */
+#guia{position:fixed;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));display:flex;align-items:flex-end;gap:8px;pointer-events:none;z-index:30;max-width:820px;margin:0 auto}
+#guia svg{width:86px;height:86px;flex:none}
+#guia .globo{pointer-events:auto;background:#fff;border:3px solid var(--tinta);border-radius:18px 18px 18px 4px;padding:10px 14px;font-weight:700;font-size:1.08rem;box-shadow:0 6px 0 rgba(34,38,75,.15);max-width:640px}
+#guia .globo button{margin-left:6px;vertical-align:middle}
+#guia .globo svg{width:22px;height:22px}
+#guia[hidden]{display:none}
+
+/* Resultados */
+.resultado{text-align:center}
+.estrellas{display:flex;gap:10px;justify-content:center;margin:12px 0}
+.estrellas svg{width:clamp(64px,14vw,96px);height:clamp(64px,14vw,96px)}
+.estrellas svg.on{animation:brilla .5s cubic-bezier(.2,.9,.3,1.5) both}
+@keyframes brilla{from{transform:scale(0) rotate(-90deg)}to{transform:none}}
+.insignias{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.insignia{text-align:center;background:var(--papel);border-radius:12px;padding:12px;box-shadow:var(--sombra)}
+.insignia svg{width:84px;height:84px}
+.insignia.no{opacity:.45;filter:grayscale(1)}
+.tabla{width:100%;border-collapse:collapse;font-size:.95rem}
+.tabla td,.tabla th{border-bottom:1px solid #E3DCC6;padding:6px;text-align:left;vertical-align:top}
+.ajuste{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #E3DCC6}
+.interruptor{width:64px;height:36px;border-radius:20px;background:#C9C5B5;position:relative;flex:none}
+.interruptor::after{content:"";position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:left .15s}
+.interruptor[aria-checked="true"]{background:var(--hoja)}
+.interruptor[aria-checked="true"]::after{left:32px}
+#confeti{position:fixed;inset:0;pointer-events:none;z-index:60}
+.oculto-visual{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.sacude{animation:sacude .4s}
+@keyframes sacude{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+
+/* Alto contraste */
+body.contraste{background:#fff}
+body.contraste::before{background:#fff}
+body.contraste .tile{background:#fff!important;color:#000!important;rotate:0deg!important;clip-path:none!important;border:3px solid #000}
+body.contraste .papel,body.contraste .persona,body.contraste .buzon,body.contraste .hoja{border:3px solid #000}
+body.contraste .abc span{color:#000;background:#fff;border:1px solid #000}
+
+@media (max-width:640px){
+  body{font-size:16px}
+  #stage{padding:6px 8px 130px}
+  .zonas{grid-template-columns:1fr}
+  .memo{grid-template-columns:repeat(4,1fr)}
+  .hoja .fila{grid-template-columns:1fr}
+  #guia svg{width:60px;height:60px}
+  .lugar{min-width:80px}
+  .icono{width:44px;height:44px}
+  .icono svg{width:24px;height:24px}
+  #topbar{gap:6px;padding:6px 8px}
+  .chip-pts{padding:4px 10px}
+  .nombre-chip{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+#impresion{display:none}
+/* ===== Modo demostración ===== */
+body.demo, body.demo *{cursor:none!important}
+#demo-cursor{position:fixed;left:0;top:0;z-index:200;pointer-events:none;width:0;height:0;will-change:transform}
+#demo-cursor svg{position:absolute;left:-6px;top:-4px;width:46px;height:46px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35));transform-origin:6px 4px;transition:transform .12s}
+#demo-cursor.pulsa svg{transform:scale(.82)}
+#demo-cursor .onda{position:absolute;left:-28px;top:-28px;width:56px;height:56px;border-radius:50%;border:5px solid var(--hibisco);opacity:0}
+#demo-cursor .cuenta{position:absolute;left:30px;top:30px;background:var(--hibisco);color:#fff;font-weight:900;font-size:1.4rem;min-width:40px;height:40px;border-radius:20px;display:none;place-items:center;padding:0 8px;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+#demo-rotulo{position:relative;flex:none;margin:0 auto 6px;z-index:150;background:var(--tinta);color:#fff;font-weight:800;font-size:clamp(1rem,2.4vw,1.35rem);padding:10px 20px;border-radius:14px;max-width:min(900px,94vw);text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.18);pointer-events:none}
+#demo-rotulo small{display:block;font-weight:600;font-size:.85em;color:#CFF3EE}
+#demo-rotulo[hidden]{display:none}
+#demo-detener{position:fixed;right:10px;bottom:10px;z-index:210;opacity:.55;background:#fff;border-radius:10px;padding:6px 12px;font-weight:700;font-size:.9rem;box-shadow:var(--sombra);cursor:pointer!important}
+.insignia svg{display:block;margin:0 auto}
+#demo-portada{position:fixed;inset:0;z-index:220;background:var(--mar-osc);display:grid;place-items:center;color:#fff;text-align:center;padding:20px}
+#demo-portada .num{font-size:clamp(5rem,20vw,11rem);font-weight:900;line-height:1}
+@media print{
+  body{overflow:visible;background:#fff}
+  body::before,#app,#guia,#confeti,.velo{display:none!important}
+  #impresion{display:block}
+  #impresion .hoja{box-shadow:none;border:2px solid #000;page-break-after:always;margin:0 auto 20px}
+  .tile{box-shadow:none;border:1px solid #999}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="topbar" hidden></div>
+  <div id="demo-rotulo" hidden aria-live="polite"></div>
+  <main id="stage" tabindex="-1"></main>
+</div>
+<div id="guia" hidden aria-live="polite"></div>
+<canvas id="confeti" aria-hidden="true"></canvas>
+<div id="impresion" aria-hidden="true"></div>
+
+<script>
+"use strict";
+/* =========================================================
+   Nombrario: la Isla de los Nombres — Juego 001 del catálogo NEM
+   Fase 3 · 1.º de primaria · Lenguajes
+   Proyecto: Proyectos de Aula 1.º, «Nombrario del grupo», pp. 18-25
+   Contenido: Escritura de nombres en la lengua materna (PS Fase 3, p. 24)
+   Funciona sin conexión. Guarda el progreso solo en este dispositivo.
+   ========================================================= */
+
+/* ---------- Utilidades ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduceMotion = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+function hash(str){let h=2166136261;for(const c of str){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let R = rng(Date.now());
+const pick = a => a[Math.floor(R()*a.length)];
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+/* quita acentos pero conserva la ñ */
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-̂̄-ͯ]/g,'').normalize('NFC');
+const ALFABETO = [...'abcdefghijklmnñopqrstuvwxyz'];
+const letras = w => [...w].filter(c => c !== ' ');
+const inicial = w => norm(letras(w)[0] || '');
+const final_ = w => { const l = letras(w); return norm(l[l.length-1] || ''); };
+const ordenAlfa = (a,b) => a.localeCompare(b,'es',{sensitivity:'base'});
+const capital = s => s ? s.charAt(0).toLocaleUpperCase('es-MX') + s.slice(1) : s;
+const NOMBRE_LETRA = {a:'a',b:'be',c:'ce',d:'de',e:'e',f:'efe',g:'ge',h:'hache',i:'i',j:'jota',k:'ka',l:'ele',m:'eme',n:'ene','ñ':'eñe',o:'o',p:'pe',q:'cu',r:'erre',s:'ese',t:'te',u:'u',v:'uve',w:'uve doble',x:'equis',y:'ye',z:'zeta'};
+function dilaLetra(ch){const n=norm(ch);let t=NOMBRE_LETRA[n]||ch;if(ch.toLowerCase()!==n&&n!=='ñ')t+=' con acento';return t}
+
+/* ---------- Guardado ---------- */
+const CLAVE = 'nombrario_isla_v1';
+function nuevoDB(){return{v:1,players:{},current:null,settings:{sound:true,music:true,voice:true,contrast:false,voiceName:null,rate:0.95},classNames:[]}}
+function cargar(){try{const d=JSON.parse(localStorage.getItem(CLAVE));if(d&&d.v===1){d.settings=Object.assign(nuevoDB().settings,d.settings||{});d.classNames=d.classNames||[];return d}}catch(e){}return nuevoDB()}
+let DB = cargar();
+let MODO_DEMO = false; // en demostración nunca se escribe el progreso real
+function guardar(){if(MODO_DEMO)return;try{localStorage.setItem(CLAVE,JSON.stringify(DB))}catch(e){}}
+const jugador = () => DB.players[DB.current];
+
+/* ---------- Habitantes de la isla ---------- */
+const ISLA = [
+ {name:'Ana', mean:'Viene del hebreo y significa «gracia».'},
+ {name:'Noé', mean:'Viene del hebreo y significa «descanso».'},
+ {name:'Luz', mean:'Significa «luz», la que nos deja ver.'},
+ {name:'Rosa', mean:'Es el nombre de una flor.'},
+ {name:'Pedro', mean:'Viene del griego y significa «piedra».'},
+ {name:'Mateo', mean:'Viene del hebreo y significa «regalo de Dios».'},
+ {name:'Sofía', mean:'Viene del griego y significa «sabiduría».'},
+ {name:'Xóchitl', mean:'Viene del náhuatl y significa «flor».'},
+ {name:'Citlali', mean:'Viene del náhuatl y significa «estrella».'},
+ {name:'Marina', mean:'Viene del latín y significa «del mar».'},
+ {name:'Paloma', mean:'Es el nombre de un ave.'},
+ {name:'Tonatiuh', mean:'Viene del náhuatl y significa «sol».'},
+ {name:'Uriel', mean:'Viene del hebreo y significa «Dios es mi luz».'},
+ {name:'Yólotl', mean:'Viene del náhuatl y significa «corazón».'},
+ {name:'Abril', mean:'Es el mes en que se abren muchas flores.'},
+ {name:'Leonardo', mean:'Significa «fuerte como un león».'}
+];
+function elenco(){
+  const yo = jugador() ? norm(jugador().name) : '';
+  let lista;
+  const clase = (DB.classNames||[]).filter(Boolean);
+  if (clase.length >= 8) lista = clase.map(n => ({name:n, mean:null}));
+  else {
+    lista = clase.map(n => ({name:n, mean:null}));
+    for (const p of ISLA) if (!lista.some(x => norm(x.name) === norm(p.name))) lista.push(p);
+  }
+  return lista.filter(p => norm(p.name) !== yo);
+}
+
+/* ---------- Audio (sintetizado, sin archivos) ---------- */
+const Sonido = (() => {
+  let ctx = null, musicaTimer = null, paso = 0;
+  function ac(){ if(!ctx){ try{ ctx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; } } if(ctx.state==='suspended') ctx.resume(); return ctx; }
+  function nota(f, t0, dur, tipo='triangle', vol=.18){
+    const c = ac(); if(!c) return;
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = tipo; o.frequency.value = f;
+    const t = c.currentTime + t0;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t+.015); g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur+.05);
+  }
+  const on = () => DB.settings.sound;
+  return {
+    toque(){ if(on()) nota(660,0,.08,'sine',.12); },
+    bien(){ if(on()){ nota(784,0,.12); nota(1046,.09,.2); } },
+    mal(){ if(on()){ nota(220,0,.18,'sine',.16); nota(196,.12,.22,'sine',.12); } },
+    estrella(i=0){ if(on()) nota([880,1175,1568][i%3],0,.35,'sine',.16); },
+    fanfarria(){ if(on()){ [523,659,784,1046].forEach((f,i)=>nota(f,i*.11,.3)); nota(1318,.48,.5,'sine',.15); } },
+    hoja(){ if(on()){ const c=ac(); if(!c) return; const b=c.createBuffer(1,c.sampleRate*.15,c.sampleRate); const d=b.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*(1-i/d.length)*.25; const s=c.createBufferSource(); s.buffer=b; const f=c.createBiquadFilter(); f.type='highpass'; f.frequency.value=1800; s.connect(f); f.connect(c.destination); s.start(); } },
+    musica(activar){
+      clearInterval(musicaTimer); musicaTimer = null;
+      if(!activar || !DB.settings.music) return;
+      const esc = [392,440,523,587,659,784,659,587];
+      const bajo = [196,196,262,220];
+      musicaTimer = setInterval(() => {
+        if(!DB.settings.music || document.hidden) return;
+        if(paso%2===0) nota(esc[(paso*3)%esc.length],0,.35,'triangle',.05);
+        if(paso%8===0) nota(bajo[(paso/8)%bajo.length|0],0,.9,'sine',.06);
+        paso++;
+      }, 300);
+    },
+    desbloquear(){ ac(); }
+  };
+})();
+
+/* ---------- Voz ----------
+   Usa las voces del dispositivo. Ordena las voces en español de la más natural a la menos natural.
+   Las voces «naturales» o de Google en computadora necesitan internet; sin conexión se usa una voz instalada. */
+const Voz = (() => {
+  const ok = () => 'speechSynthesis' in window;
+  let lista = [];
+  const ROBOT = /espeak|compact|eloquence|grandma|grandpa|abuel|rocko|shelley|flo\b|eddy|reed|sandy|zarvox|jester|organ|bubbles|bahh|bells|boing|cellos|deranged|hysterical|pipe organ|trinoids|whisper|wobble|superstar|albert|fred\b|junior|kathy|ralph/i;
+  function puntaje(v){
+    const n = v.name || '', l = (v.lang || '').replace('_','-');
+    let s;
+    if(/^es-MX/i.test(l)) s = 40; else if(/^es-(US|419)/i.test(l)) s = 32; else if(/^es-ES/i.test(l)) s = 20; else if(/^es/i.test(l)) s = 15; else return -999;
+    if(/natural|neural/i.test(n)) s += 60;
+    if(/premium/i.test(n)) s += 55;
+    if(/enhanced|mejorad/i.test(n)) s += 45;
+    if(/google/i.test(n)) s += 35;
+    if(/paulina|m[oó]nica|dalia|jorge|marisol|sabina|ra[uú]l|helena|laura|elvira|[aá]lvaro|camila|valentina|francisca|juan\b/i.test(n)) s += 8;
+    if(ROBOT.test(n)) s -= 80;
+    return s;
+  }
+  const usable = v => v && (v.localService || navigator.onLine);
+  function cargar(){ if(!ok()) return; lista = speechSynthesis.getVoices().filter(v => /^es/i.test(v.lang)).sort((a,b) => puntaje(b) - puntaje(a)); }
+  function elegida(){
+    if(!lista.length) cargar();
+    const pref = DB.settings.voiceName;
+    if(pref){ const v = lista.find(v => v.name === pref); if(usable(v)) return v; }
+    return lista.find(usable) || null;
+  }
+  if(ok()){ cargar(); speechSynthesis.addEventListener ? speechSynthesis.addEventListener('voiceschanged', cargar) : (speechSynthesis.onvoiceschanged = cargar); }
+  /* Cola de frases: sabemos cuándo termina de hablar la guía para no cortarla */
+  const activos = new Set(); let esperando = [], finEstimado = 0;
+  function avisar(){ if(activos.size) return; finEstimado = 0; const w = esperando; esperando = []; w.forEach(f => f()); }
+  function cerrar(u){ if(!activos.has(u)) return; activos.delete(u); clearTimeout(u._vigia); avisar(); }
+  function cortar(){ try{ speechSynthesis.cancel(); }catch(e){} [...activos].forEach(cerrar); }
+  function fin(){ return activos.size ? new Promise(r => esperando.push(r)) : Promise.resolve(); }
+  /* Frases largas en partes cortas: algunos navegadores cortan la voz después de unos 15 segundos */
+  function partir(t){
+    const s = t.replace(/[«»]/g,'').split(/(?<=[.!?:;…])\s+/).filter(x => x.trim());
+    const out = [];
+    for(const p of s){ if(out.length && (out[out.length-1] + ' ' + p).length <= 140) out[out.length-1] += ' ' + p; else out.push(p); }
+    return out.length ? out : [t];
+  }
+  function hablar(t, v, o){
+    o = o || {};
+    if(!o.cola) cortar();
+    try{
+      const rate = DB.settings.rate || 0.95;
+      for(const parte of partir(t)){
+        const u = new SpeechSynthesisUtterance(parte);
+        if(v){ u.voice = v; u.lang = v.lang; } else u.lang = 'es-MX';
+        u.rate = rate; u.pitch = 1;
+        const dura = 2500 + parte.length * 110 / rate;
+        finEstimado = Math.max(Date.now(), finEstimado) + dura;
+        activos.add(u);
+        u._vigia = setTimeout(() => cerrar(u), finEstimado - Date.now() + 1500);
+        u.onstart = () => { clearTimeout(u._vigia); u._vigia = setTimeout(() => cerrar(u), dura); };
+        u.onend = () => cerrar(u);
+        u.onerror = e => {
+          if(!(o.reintento || !v || v.localService || e.error === 'interrupted' || e.error === 'canceled')){
+            const local = lista.find(x => x.localService);   // sin internet: cambia a una voz instalada
+            if(local) hablar(parte, local, {cola:true, reintento:true});
+          }
+          cerrar(u);
+        };
+        speechSynthesis.speak(u);
+      }
+    }catch(e){ cortar(); }
+    return fin();
+  }
+  return {
+    disponible(){ return ok() && !!elegida(); },
+    decir(t, o){ if(!ok() || !DB.settings.voice) return Promise.resolve(); return hablar(t, elegida(), o); },
+    fin(){ return ok() ? fin() : Promise.resolve(); },
+    hablando(){ return activos.size > 0; },
+    probar(nombre){ if(!ok()) return; if(!lista.length) cargar(); const v = lista.find(x => x.name === nombre) || elegida(); hablar('¡Hola! Soy Tuga, la tortuga del muelle. ¿Me ayudas a armar el Nombrario?', v, false); },
+    voces(){ if(!lista.length) cargar(); return lista.map(v => ({nombre:v.name, lang:v.lang, internet:!v.localService, natural:puntaje(v) >= 80})); },
+    actual(){ const v = elegida(); return v ? v.name : null; },
+    callar(){ if(ok()) cortar(); }
+  };
+})();
+/* Pasa al siguiente paso cuando la guía termina de hablar (y sólo si seguimos en la misma pantalla) */
+function trasVoz(fn, min = 600, max = 30000){
+  const pantalla = document.querySelector('#stage > .screen'), t0 = Date.now();
+  Promise.race([Voz.fin(), espera(max)])
+    .then(() => espera(Math.max(450, min - (Date.now() - t0))))
+    .then(() => { if(pantalla && !pantalla.isConnected) return; fn(); });
+}
+
+/* ---------- Arte: letras de collage ---------- */
+const PAPELES = [['#FFFFFF','#22264B'],['#FFE27A','#22264B'],['#9EE6E0','#0B4F57'],['#FFB3C7','#5B1230'],['#C7E89B','#1D4D1F'],['#FFD0A1','#5A2A00'],['#D9C8FF','#2E1A66'],['#22264B','#FFFFFF'],['#E5487A','#FFFFFF'],['#0F7C8A','#FFFFFF']];
+const FUENTES = ['Georgia,"Times New Roman",serif','"Trebuchet MS",Verdana,sans-serif','"Arial Black","Helvetica Neue",Arial,sans-serif','"Courier New",Courier,monospace','Verdana,Geneva,sans-serif','"Palatino Linotype",Palatino,"Book Antiqua",serif'];
+function estiloTile(semilla){
+  const r = rng(semilla);
+  const [bg, fg] = PAPELES[Math.floor(r()*PAPELES.length)];
+  const f = FUENTES[Math.floor(r()*FUENTES.length)];
+  const rot = (r()*10-5).toFixed(1);
+  const p = () => (r()*7).toFixed(1);
+  const clip = `polygon(${p()}% ${p()}%, ${100-p()}% ${p()}%, ${100-p()/2}% ${100-p()}%, ${p()/2}% ${100-p()/2}%)`;
+  return `--bg:${bg};--fg:${fg};--rot:${rot}deg;--clip:${clip};font-family:${f}`;
+}
+function tileHTML(ch, semilla, extra='', tag='span', atrib=''){
+  return `<${tag} class="tile ${extra}" style="${estiloTile(semilla)}" ${atrib}>${esc(ch)}</${tag}>`;
+}
+function palabraHTML(w, tam='t-m', sal=0){
+  let i = 0;
+  return `<span class="palabra ${tam}" aria-label="${esc(w)}">` + [...w].map(c => c===' ' ? '<span class="hueco"></span>' : tileHTML(c, hash(w)+(i++)*97+sal)).join('') + '</span>';
+}
+
+/* ---------- Arte: retratos ---------- */
+function retrato(nombre, cls='retrato'){
+  const r = rng(hash(norm(nombre)) ^ 0x5bd1e995);
+  const piel = ['#F5D0A9','#E8B387','#C98B5A','#A06A42','#774B2C'][Math.floor(r()*5)];
+  const pelo = ['#2B1B14','#4A2C1A','#151515','#7A4B2A','#9A5A2B'][Math.floor(r()*5)];
+  const ropa = ['#E5487A','#0F7C8A','#FFA928','#2FA35A','#6C4AB6','#E2533B'][Math.floor(r()*6)];
+  const estilo = Math.floor(r()*5);
+  const acc = Math.floor(r()*5);
+  let atras = '', delante = '';
+  if(estilo===0){ delante = `<path d="M22 44c0-18 12-28 28-28s28 10 28 28c-6-8-16-12-28-12s-22 4-28 12z" fill="${pelo}"/>`; }
+  if(estilo===1){ atras = `<circle cx="50" cy="16" r="11" fill="${pelo}"/>`; delante = `<path d="M22 46c0-20 12-29 28-29s28 9 28 29c-4-10-14-15-28-15S26 36 22 46z" fill="${pelo}"/>`; }
+  if(estilo===2){ atras = `<path d="M18 46c0-22 14-32 32-32s32 10 32 32v30H66V50H34v26H18z" fill="${pelo}"/>`; delante = `<path d="M24 42c4-14 14-20 26-20s22 6 26 20c-8-6-16-8-26-8s-18 2-26 8z" fill="${pelo}"/>`; }
+  if(estilo===3){ atras = `<circle cx="22" cy="40" r="11" fill="${pelo}"/><circle cx="78" cy="40" r="11" fill="${pelo}"/>`; delante = `<path d="M24 42c2-15 13-22 26-22s24 7 26 22c-7-7-15-9-26-9s-19 2-26 9z" fill="${pelo}"/>`; }
+  if(estilo===4){ atras = `<path d="M24 50v28M76 50v28" stroke="${pelo}" stroke-width="9" stroke-linecap="round" stroke-dasharray="6 3"/>`; delante = `<path d="M23 46c0-19 12-28 27-28s27 9 27 28c-5-9-14-13-27-13S28 37 23 46z" fill="${pelo}"/>`; }
+  let accesorio = '';
+  if(acc===1) accesorio = `<g transform="translate(70 26)"><circle r="5" fill="#FFA928"/><circle cx="-6" r="4" fill="#E5487A"/><circle cx="6" r="4" fill="#E5487A"/><circle cy="-6" r="4" fill="#E5487A"/><circle cy="6" r="4" fill="#E5487A"/></g>`;
+  if(acc===2) accesorio = `<g fill="none" stroke="#22264B" stroke-width="2.5"><circle cx="40" cy="50" r="7"/><circle cx="60" cy="50" r="7"/><path d="M47 50h6"/></g>`;
+  if(acc===3) accesorio = `<path d="M26 30c4-12 44-12 48 0l10 2c-2 4-6 4-10 3-12-4-36-4-48 0z" fill="${ropa}" stroke="#22264B" stroke-width="2"/>`;
+  return `<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true">
+    <circle cx="50" cy="50" r="48" fill="#FFFDF7"/>
+    ${atras}
+    <path d="M18 100c2-18 14-26 32-26s30 8 32 26z" fill="${ropa}"/>
+    <rect x="43" y="62" width="14" height="14" rx="5" fill="${piel}"/>
+    <ellipse cx="50" cy="48" rx="24" ry="25" fill="${piel}"/>
+    ${delante}
+    <circle cx="41" cy="50" r="3.2" fill="#22264B"/><circle cx="59" cy="50" r="3.2" fill="#22264B"/>
+    <circle cx="35" cy="58" r="4" fill="#E5487A" opacity=".25"/><circle cx="65" cy="58" r="4" fill="#E5487A" opacity=".25"/>
+    <path d="M42 60q8 7 16 0" fill="none" stroke="#22264B" stroke-width="2.8" stroke-linecap="round"/>
+    ${accesorio}
+  </svg>`;
+}
+
+/* ---------- Íconos ---------- */
+const ICO = {
+  casa:'<svg viewBox="0 0 24 24" fill="none" stroke="#22264B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>',
+  mapa:'<svg viewBox="0 0 24 24" fill="none" stroke="#22264B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>',
+  ajustes:'<svg viewBox="0 0 24 24" fill="none" stroke="#22264B" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>',
+  insignia:'<svg viewBox="0 0 24 24" fill="none" stroke="#22264B" stroke-width="2.4" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/></svg>',
+  bocina:'<svg viewBox="0 0 24 24" fill="none" stroke="#22264B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg>',
+  foco:'<svg viewBox="0 0 24 24" fill="none" stroke="#22264B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0012 3z"/></svg>',
+  candado:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#22264B" stroke-width="2.6" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>',
+  concha:'<svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 3C6 3 3 8 3 13c0 3 2 5 4 6h10c2-1 4-3 4-6 0-5-3-10-9-10z" fill="#FFB3C7" stroke="#22264B" stroke-width="1.8"/><path d="M12 3v16M8 5l-1 14M16 5l1 14" stroke="#22264B" stroke-width="1.4"/><rect x="9" y="19" width="6" height="2.5" rx="1" fill="#22264B"/></svg>',
+  tijeras:'<svg viewBox="0 0 48 48" fill="none" stroke="#22264B" stroke-width="3.5" stroke-linecap="round"><circle cx="13" cy="35" r="6" fill="#E5487A"/><circle cx="35" cy="35" r="6" fill="#E5487A"/><path d="M17 31L36 8M31 31L12 8"/></svg>',
+  barco:'<svg viewBox="0 0 48 48" fill="none" stroke="#22264B" stroke-width="3" stroke-linejoin="round"><path d="M6 30h36l-5 9H11z" fill="#FFA928"/><path d="M24 6v24M24 8l12 18H24" fill="#fff"/><path d="M4 43c4 0 4-2 8-2s4 2 8 2 4-2 8-2 4 2 8 2 4-2 8-2" stroke="#0F7C8A"/></svg>',
+  buzon:'<svg viewBox="0 0 48 48" fill="none" stroke="#22264B" stroke-width="3" stroke-linejoin="round"><path d="M10 18a8 8 0 0116 0v14H10z" fill="#0F7C8A"/><path d="M18 10h16a8 8 0 018 8v14H26" fill="#9EE6E0"/><path d="M20 32v12"/><path d="M34 22V12h6v4h-6" fill="#E5487A"/></svg>',
+  libro:'<svg viewBox="0 0 48 48" fill="none" stroke="#22264B" stroke-width="3" stroke-linejoin="round"><path d="M6 10c7-2 13-1 18 3v26c-5-4-11-5-18-3z" fill="#FFE27A"/><path d="M42 10c-7-2-13-1-18 3v26c5-4 11-5 18-3z" fill="#C7E89B"/></svg>'
+};
+const ESTRELLA = (on) => `<svg viewBox="0 0 24 24" class="${on?'on':''}"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="${on?'#FFA928':'#E8E2CF'}" stroke="#22264B" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+const estrellasTxt = n => '★'.repeat(n) + '☆'.repeat(3-n);
+
+/* Tortuga guía: Tuga */
+const TUGA = `<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="66" rx="34" ry="22" fill="#2FA35A" stroke="#22264B" stroke-width="3"/><path d="M28 62l12-10 12 10 12-10 12 10M40 52v20M64 52v20" stroke="#1D4D1F" stroke-width="2.4" fill="none"/><ellipse cx="22" cy="84" rx="8" ry="5" fill="#9AD17B" stroke="#22264B" stroke-width="2.5"/><ellipse cx="76" cy="85" rx="8" ry="5" fill="#9AD17B" stroke="#22264B" stroke-width="2.5"/><circle cx="82" cy="46" r="15" fill="#9AD17B" stroke="#22264B" stroke-width="3"/><circle cx="86" cy="43" r="3" fill="#22264B"/><path d="M80 52q5 4 9 0" stroke="#22264B" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M70 34c4-6 14-6 18 0" fill="#FFA928" stroke="#22264B" stroke-width="2.4"/></svg>`;
+
+/* ---------- Guía (Tuga habla) ---------- */
+let ultimoDicho = '';
+function guia(texto, {voz=true, cola=false} = {}){
+  const g = $('#guia');
+  if(!texto){ g.hidden = true; return; }
+  ultimoDicho = texto;
+  g.hidden = false;
+  g.innerHTML = `${TUGA}<div class="globo"><span>${esc(texto)}</span><button class="icono" style="width:40px;height:40px" aria-label="Escuchar otra vez" data-repite>${ICO.bocina}</button></div>`;
+  $('[data-repite]', g).onclick = () => { Sonido.toque(); Voz.decir(ultimoDicho); };
+  if(voz) Voz.decir(texto, {cola});
+}
+
+/* ---------- Confeti de papel ---------- */
+let confetiId = 0;
+function pararConfeti(){ confetiId++; const cv = $('#confeti'); cv.getContext('2d').clearRect(0,0,cv.width,cv.height); }
+function confeti(){
+  if(reduceMotion()) return;
+  const mio = ++confetiId;
+  const cv = $('#confeti'), c = cv.getContext('2d');
+  cv.width = innerWidth; cv.height = innerHeight;
+  const cols = ['#E5487A','#FFA928','#2FA35A','#0F7C8A','#FFE27A','#D9C8FF'];
+  const ps = Array.from({length:110}, () => ({x:Math.random()*cv.width, y:-20-Math.random()*cv.height*.5, w:6+Math.random()*10, h:4+Math.random()*8, vy:2+Math.random()*3, vx:-1+Math.random()*2, r:Math.random()*6, vr:-.1+Math.random()*.2, c:pick(cols)}));
+  let t = 0;
+  (function paso(){
+    c.clearRect(0,0,cv.width,cv.height);
+    for(const p of ps){ p.x+=p.vx; p.y+=p.vy; p.r+=p.vr; c.save(); c.translate(p.x,p.y); c.rotate(p.r); c.fillStyle=p.c; c.fillRect(-p.w/2,-p.h/2,p.w,p.h); c.restore(); }
+    if(mio !== confetiId) return;
+    if(++t < 170) requestAnimationFrame(paso); else c.clearRect(0,0,cv.width,cv.height);
+  })();
+}
+function sacudir(el){ if(!el) return; el.classList.remove('sacude'); void el.offsetWidth; el.classList.add('sacude'); }
+function volarA(el, destino){
+  const a = el.getBoundingClientRect();
+  destino.appendChild(el);
+  const b = el.getBoundingClientRect();
+  if(reduceMotion() || !el.animate) return;
+  el.animate([{transform:`translate(${a.left-b.left}px,${a.top-b.top}px)`},{transform:'translate(0,0)'}],{duration:340,easing:'cubic-bezier(.2,.8,.2,1.15)'});
+}
+const espera = ms => new Promise(r => setTimeout(r, ms));
+
+/* ---------- Misiones ---------- */
+const MISIONES = [
+  {id:'m1', nombre:'Taller de recortes', ico:'tijeras', x:22, y:60, xv:30, yv:80, fase:'Identificamos',
+   intro:'El viento de la isla revolvió las letras de los nombres. ¡Recorta y pega las letras para armarlos!',
+   niveles:[{t:'Tu nombre y nombres cortos', d:'Arma tu nombre y dos nombres cortos con ayuda de la guía.'},
+            {t:'Copia el modelo', d:'Mira el nombre y ármalo sin guía. Hay letras de más.'},
+            {t:'Escucha y arma', d:'Escucha el nombre y ármalo. Solo verás la primera letra.'}]},
+  {id:'m2', nombre:'El muelle', ico:'barco', x:74, y:70, xv:70, yv:60, fase:'Recuperamos',
+   intro:'En el muelle comparamos nombres: cuáles empiezan igual, cuáles terminan igual y cuáles son más largos.',
+   niveles:[{t:'Empiezan igual', d:'Sube al barco a quienes su nombre empieza con la letra de la vela.'},
+            {t:'Terminan igual', d:'Ahora sube a quienes su nombre termina con la letra de la vela.'},
+            {t:'¿Más largo o más corto?', d:'Compara cada nombre con el tuyo.'}]},
+  {id:'m3', nombre:'La oficina de correos', ico:'buzon', x:62, y:30, xv:32, yv:40, fase:'Nos acercamos',
+   intro:'Con el nombre marcamos lo que es nuestro: cartas, cuadernos y útiles.',
+   niveles:[{t:'Las iniciales', d:'Cada sobre trae solo una letra: la inicial. ¿De quién es?'},
+            {t:'Los útiles perdidos', d:'Devuelve cada útil a su dueño leyendo la etiqueta. Luego marca tu cuaderno.'},
+            {t:'Nombres de cariño', d:'Memorama: encuentra cada nombre con su forma de cariño.'}]},
+  {id:'m4', nombre:'La biblioteca', ico:'libro', x:28, y:26, xv:68, yv:18, fase:'Integramos y difundimos',
+   intro:'¡Vamos a armar el Nombrario de la isla! Un libro con los nombres de todos y lo que significan.',
+   niveles:[{t:'Mi página', d:'Completa tu página: me llamo, significa, me gusta porque y me lo puso.'},
+            {t:'En orden alfabético', d:'Acomoda los nombres en el estante siguiendo el abecedario.'},
+            {t:'Nuestro Nombrario', d:'Hojea el libro terminado y preséntalo.'}]}
+];
+const INSIGNIAS = [
+  {id:'primer', nombre:'Primeras letras', d:'Armaste tu nombre por primera vez.', color:'#FFA928'},
+  {id:'m1', nombre:'Maestra o maestro del recorte', d:'Completaste el Taller de recortes.', color:'#E5487A'},
+  {id:'m2', nombre:'Capitana o capitán del muelle', d:'Completaste El muelle.', color:'#0F7C8A'},
+  {id:'m3', nombre:'Cartera o cartero de la isla', d:'Completaste La oficina de correos.', color:'#6C4AB6'},
+  {id:'pagina', nombre:'Autora o autor', d:'Escribiste tu página del Nombrario.', color:'#2FA35A'},
+  {id:'m4', nombre:'Guardiana o guardián del Nombrario', d:'Terminaste el Nombrario de la isla.', color:'#E2533B'},
+  {id:'todas', nombre:'Estrella de la isla', d:'Ganaste 3 estrellas en todos los niveles.', color:'#FFC93C'}
+];
+function medalla(color, letra){ return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M34 58L24 96l14-8 10 10 4-34z" fill="#E5487A" stroke="#22264B" stroke-width="3"/><path d="M66 58l10 38-14-8-10 10-4-34z" fill="#0F7C8A" stroke="#22264B" stroke-width="3"/><circle cx="50" cy="42" r="30" fill="${color}" stroke="#22264B" stroke-width="4"/><circle cx="50" cy="42" r="22" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="4 4"/><text x="50" y="53" text-anchor="middle" font-size="30" font-weight="900" fill="#22264B" font-family="Georgia,serif">${esc(letra)}</text></svg>`; }
+
+const clave = (mi, li) => `m${mi+1}n${li+1}`;
+const estrellasDe = (mi, li) => (jugador()?.stars || {})[clave(mi,li)] || 0;
+function desbloqueado(mi, li){ if(li > 0) return estrellasDe(mi, li-1) > 0; if(mi > 0) return estrellasDe(mi-1, 0) > 0; return true; }
+function totalEstrellas(p = jugador()){ return Object.values(p?.stars || {}).reduce((a,b)=>a+b,0); }
+
+/* ---------- Barra superior ---------- */
+function barra(){
+  const tb = $('#topbar'), p = jugador();
+  if(!p){ tb.hidden = true; return; }
+  tb.hidden = false;
+  tb.innerHTML = `
+    <button class="icono" aria-label="Ir al mapa de la isla" data-ir="mapa">${ICO.mapa}</button>
+    <span class="chip-pts" title="Jugador">${retrato(p.name,'').replace('<svg','<svg width="34" height="34"')}<span class="nombre-chip">${esc(p.name)}</span></span>
+    <span class="spacer"></span>
+    <span class="chip-pts" aria-label="${p.shells} conchas">${ICO.concha}<span>${p.shells}</span></span>
+    <span class="chip-pts" aria-label="${totalEstrellas()} estrellas"><span style="color:#E08A00">★</span><span>${totalEstrellas()}</span></span>
+    <button class="icono" aria-label="Mis insignias" data-ir="insignias">${ICO.insignia}</button>
+    <button class="icono" aria-label="Ajustes" data-ir="ajustes">${ICO.ajustes}</button>`;
+  $$('[data-ir]', tb).forEach(b => b.onclick = () => { Sonido.toque(); const d = b.dataset.ir; if(d==='mapa') pantallaMapa(); if(d==='insignias') pantallaInsignias(); if(d==='ajustes') modalAjustes(); });
+}
+function montar(html, {musica=false, guiaOff=true} = {}){
+  pararConfeti();
+  const st = $('#stage');
+  st.innerHTML = `<div class="screen">${html}</div>`;
+  st.scrollTop = 0;
+  if(guiaOff) guia(null);
+  Sonido.musica(musica);
+  barra();
+  return st.firstElementChild;
+}
+
+/* ===================== PANTALLAS ===================== */
+function pantallaPortada(){
+  $('#topbar').hidden = true;
+  const titulo = [...'Nombrario'].map((c,i) => tileHTML(c, 77+i*31).replace('style="','style="animation-delay:'+(i*90)+'ms;')).join('');
+  const st = $('#stage');
+  st.innerHTML = `<div class="screen portada">
+    <h1 class="titulo palabra t-xl" aria-label="Nombrario">${titulo}</h1>
+    <p class="sub">La Isla de los Nombres</p>
+    ${islaSVG(true)}
+    <div class="acciones">
+      <button class="btn" data-a="jugar" style="font-size:1.5rem;min-width:220px">Jugar</button>
+    </div>
+    <p style="margin-top:28px"><button class="btn sec peq" data-a="docentes">Docentes y familias (mantén presionado)</button></p>
+  </div>`;
+  guia(null);
+  $('[data-a=jugar]').onclick = () => { Sonido.desbloquear(); Sonido.toque(); Object.keys(DB.players).length ? pantallaPerfiles() : pantallaNuevo(); };
+  mantenerPresionado($('[data-a=docentes]'), pantallaDocentes);
+}
+function mantenerPresionado(btn, accion){
+  let t = null;
+  const ini = e => { e.preventDefault(); btn.style.background = '#FFE27A'; t = setTimeout(() => { btn.style.background=''; accion(); }, 1200); };
+  const fin = () => { clearTimeout(t); btn.style.background=''; };
+  btn.addEventListener('pointerdown', ini); ['pointerup','pointerleave','pointercancel'].forEach(ev => btn.addEventListener(ev, fin));
+  btn.addEventListener('keydown', e => { if(e.key==='Enter' && e.repeat===false){ ini(e); } });
+  btn.addEventListener('keyup', fin);
+}
+function islaSVG(mini, vertical=false){
+  return `<svg class="${mini?'isla-mini':'fondo'}" viewBox="0 0 1000 625" ${vertical?'preserveAspectRatio="none"':''} aria-hidden="true">
+    ${mini?'':'<rect width="1000" height="625" fill="none"/>'}
+    <path d="M140 330c-40-110 80-230 260-240 120-8 170 40 280 30 150-14 260 70 250 190-8 110-100 150-60 220 30 60-60 110-200 100-120-8-160 30-300 20-180-14-270-90-250-170 10-40 40-90 20-150z" fill="#F2CF7A"/>
+    <path d="M175 330c-30-90 70-195 230-205 110-6 160 34 265 26 135-12 230 60 222 162-8 96-88 130-54 192 24 48-52 88-176 80-110-6-150 26-276 16-158-12-236-74-218-140 9-34 34-76 7-131z" fill="#FFE9B0"/>
+    <path d="M300 260c40-40 120-50 170-20 40 24 90 10 120 30 40 28 20 80-30 90-60 12-110-10-160 0-60 12-120-10-130-40-6-20 10-40 30-60z" fill="#7CC67E" opacity=".9"/>
+    <path d="M560 420c40-30 110-20 140 10 24 24 0 60-40 64-50 4-120-8-120-40 0-14 8-24 20-34z" fill="#7CC67E" opacity=".9"/>
+    ${vertical?'':palmera(250,420)}${palmera(780,300)}${vertical?'':palmera(470,210)}${(mini||vertical)?'':palmera(880,470)}
+    ${(mini||vertical)?'':`<path d="M246 377C330 330 420 420 520 420S700 450 735 437M735 437C720 330 650 250 620 210M620 210C520 160 400 170 290 180" fill="none" stroke="#22264B" stroke-width="5" stroke-dasharray="4 14" stroke-linecap="round" opacity=".55"/>`}
+  </svg>`;
+}
+function palmera(x,y){ return `<g transform="translate(${x} ${y})"><path d="M0 0c4-30 10-50 24-70" stroke="#7A4B2A" stroke-width="10" fill="none" stroke-linecap="round"/><g fill="#2FA35A" stroke="#1D4D1F" stroke-width="3"><path d="M24-70c-30-14-50-4-60 10 22-8 40-8 60-10z"/><path d="M24-70c30-16 52-6 62 8-22-6-42-6-62-8z"/><path d="M24-70c-8-24 4-42 18-48-6 18-10 32-18 48z"/><path d="M24-70c-24 4-38 22-40 36 12-16 24-26 40-36z"/></g></g>`; }
+
+function pantallaPerfiles(){
+  const ps = Object.entries(DB.players);
+  montar(`<div class="papel" style="text-align:center;max-width:860px;margin:10px auto">
+    <h2>¿Quién va a jugar?</h2>
+    <div class="lista-perfiles">${ps.map(([id,p]) => `<button class="perfil" data-id="${id}" aria-label="Jugar como ${esc(p.name)}">${retrato(p.name)}${palabraHTML(p.name,'t-s')}<span>★ ${totalEstrellas(p)}</span></button>`).join('')}</div>
+    <button class="btn mar" data-a="nuevo">Soy nueva o nuevo</button>
+  </div>`, {musica:true});
+  $('#topbar').hidden = true;
+  $$('.perfil').forEach(b => b.onclick = () => { Sonido.bien(); DB.current = b.dataset.id; guardar(); guia(`¡Hola, ${DB.players[b.dataset.id].name}! Vamos a la isla.`); trasVoz(pantallaMapa, 900); });
+  $('[data-a=nuevo]').onclick = () => { Sonido.toque(); pantallaNuevo(); };
+  guia('Toca tu nombre para seguir jugando.');
+}
+
+function pantallaNuevo(){
+  let nombre = '';
+  const teclas = [...'abcdefghijklmnñopqrstuvwxyz', 'á','é','í','ó','ú'];
+  montar(`<div class="papel" style="text-align:center;max-width:860px;margin:10px auto">
+    <h2>¿Cómo te llamas?</h2>
+    <p>Escribe tu primer nombre. Si necesitas ayuda, pídesela a una persona adulta.</p>
+    <div class="nombre-vivo t-l" id="vivo" aria-live="polite"></div>
+    <div class="teclado" role="group" aria-label="Teclado de letras">${teclas.map(t => `<button data-t="${t}" aria-label="Letra ${dilaLetra(t)}">${t}</button>`).join('')}</div>
+    <div class="acciones">
+      <button class="btn sec" data-a="borrar">Borrar letra</button>
+      <button class="btn" data-a="listo">Listo</button>
+    </div>
+    ${Object.keys(DB.players).length ? '<p><button class="btn sec peq" data-a="volver">Regresar</button></p>' : ''}
+  </div>`);
+  $('#topbar').hidden = true;
+  const vivo = $('#vivo');
+  const pinta = () => { vivo.innerHTML = nombre ? palabraHTML(capital(nombre),'t-l') : '<span style="opacity:.4">_ _ _</span>'; };
+  const agrega = t => { if(nombre.length >= 14) return; Sonido.toque(); nombre += t; pinta(); Voz.decir(dilaLetra(t)); };
+  const borra = () => { nombre = nombre.slice(0,-1); Sonido.toque(); pinta(); };
+  $$('[data-t]').forEach(b => b.onclick = () => agrega(b.dataset.t));
+  $('[data-a=borrar]').onclick = borra;
+  const listo = () => {
+    const n = capital(nombre.trim());
+    if(letras(n).length < 2){ Sonido.mal(); guia('Tu nombre necesita al menos dos letras.'); return; }
+    const id = 'j' + Date.now().toString(36);
+    DB.players[id] = {name:n, created:Date.now(), shells:0, stars:{}, badges:[], page:{}};
+    DB.current = id; guardar(); Sonido.fanfarria();
+    guia(`¡Bienvenida o bienvenido a la isla, ${n}!`);
+    trasVoz(pantallaHistoria, 1200);
+  };
+  $('[data-a=listo]').onclick = listo;
+  const vol = $('[data-a=volver]'); if(vol) vol.onclick = pantallaPerfiles;
+  teclado = e => {
+    if(e.key === 'Backspace'){ e.preventDefault(); borra(); }
+    else if(e.key === 'Enter' && document.activeElement === document.body){ listo(); }
+    else if(e.key.length === 1 && /[a-zñáéíóúü]/i.test(e.key)) agrega(e.key.toLowerCase());
+  };
+  pinta();
+  guia('Escribe tu nombre con las letras. Después toca «Listo».');
+}
+
+function pantallaHistoria(){
+  const p = jugador();
+  montar(`<div class="papel" style="max-width:760px;margin:20px auto;text-align:center">
+    ${palabraHTML('¡Hola, '+p.name+'!','t-l')}
+    <p style="font-size:1.25rem;margin-top:16px">Anoche, un viento travieso sopló sobre la isla y revolvió las letras de los nombres de todos sus habitantes.</p>
+    <p style="font-size:1.25rem">Soy Tuga, la tortuga del muelle. ¿Me ayudas a recuperar los nombres y a armar el <b>Nombrario</b>, el libro de los nombres de la isla?</p>
+    <button class="btn" data-a="ir" style="margin-top:10px">¡Sí, vamos!</button>
+  </div>`);
+  guia('Anoche un viento travieso revolvió las letras de los nombres. ¿Me ayudas a recuperarlos y a armar el Nombrario?');
+  $('[data-a=ir]').onclick = () => { Sonido.toque(); pantallaMapa(); };
+}
+
+function pantallaMapa(){
+  const p = jugador(); if(!p) return pantallaPortada();
+  let siguiente = null;
+  for(let mi=0; mi<MISIONES.length && !siguiente; mi++) for(let li=0; li<3; li++) if(desbloqueado(mi,li) && !estrellasDe(mi,li)){ siguiente = [mi,li]; break; }
+  const vert = innerWidth < 700 && innerHeight > innerWidth;
+  montar(`<h2 class="oculto-visual">Mapa de la isla</h2>
+    <div class="mapa ${vert?'vertical':''}">${islaSVG(false, vert)}
+    ${MISIONES.map((m,mi) => {
+      const ok = desbloqueado(mi,0);
+      const est = [0,1,2].map(li => estrellasDe(mi,li)).reduce((a,b)=>a+b,0);
+      const nuevo = siguiente && siguiente[0]===mi;
+      return `<button class="lugar ${ok?'':'bloq'} ${nuevo?'nuevo':''}" style="left:${vert?m.xv:m.x}%;top:${vert?m.yv:m.y}%" data-m="${mi}" aria-label="${esc(m.nombre)}${ok?'':' (bloqueado)'}. ${est} de 9 estrellas">
+        <span class="casa">${ICO[m.ico]}</span>
+        <span class="rotulo">${ok?'':ICO.candado} ${esc(m.nombre)}</span>
+        <span class="chip-pts est" aria-hidden="true"><span style="color:#E08A00">★</span> ${est} / 9</span></button>`;
+    }).join('')}
+    </div>`, {musica:true});
+  $$('.lugar').forEach(b => b.onclick = () => {
+    const mi = +b.dataset.m;
+    if(!desbloqueado(mi,0)){ Sonido.mal(); sacudir(b); guia(`Primero termina el nivel 1 de ${MISIONES[mi-1].nombre}.`); return; }
+    Sonido.toque(); modalMision(mi);
+  });
+  if(siguiente) guia(`Toca ${MISIONES[siguiente[0]].nombre} para seguir tu aventura.`);
+  else guia('¡Recorriste toda la isla! Puedes repetir niveles para ganar más estrellas.');
+}
+
+function modal(html){
+  cerrarModal();
+  const v = document.createElement('div');
+  v.className = 'velo'; v.setAttribute('role','dialog'); v.setAttribute('aria-modal','true');
+  v.innerHTML = `<div class="papel modal">${html}</div>`;
+  v.addEventListener('click', e => { if(e.target === v) cerrarModal(); });
+  document.body.appendChild(v);
+  const f = v.querySelector('button,input,textarea'); if(f) f.focus();
+  return v;
+}
+function cerrarModal(){ $$('.velo').forEach(v => v.remove()); }
+
+function modalMision(mi){
+  const m = MISIONES[mi];
+  const v = modal(`<div style="display:flex;align-items:center;gap:12px"><span class="icono" style="width:64px;height:64px">${ICO[m.ico]}</span><h2 style="margin:0">${esc(m.nombre)}</h2></div>
+    <p>${esc(m.intro)}</p>
+    <div class="niveles">${m.niveles.map((n,li) => { const ok = desbloqueado(mi,li); const e = estrellasDe(mi,li);
+      return `<button class="nivel" data-l="${li}" ${ok?'':'disabled'}><span class="num">${li+1}</span><span><b>${esc(n.t)}</b><br><small>${esc(n.d)}</small></span><span class="est" aria-label="${e} estrellas">${ok?estrellasTxt(e):ICO.candado}</span></button>`; }).join('')}</div>
+    <p style="text-align:right;margin-bottom:0"><button class="btn sec peq" data-a="cerrar">Cerrar</button></p>`);
+  guia(m.intro);
+  $$('.nivel', v).forEach(b => b.onclick = () => { Sonido.toque(); cerrarModal(); iniciarNivel(mi, +b.dataset.l); });
+  $('[data-a=cerrar]', v).onclick = cerrarModal;
+}
+
+/* ---------- Teclado físico global ---------- */
+let teclado = null;
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape' && $('.velo')){ cerrarModal(); return; }
+  if($('.velo')) return;
+  if(e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+  if(teclado) teclado(e);
+});
+
+/* ===================== NIVELES ===================== */
+let nivelActual = null;
+let pausaVoz = false;   // mientras la guía termina de hablar, no se aceptan toques
+function iniciarNivel(mi, li){
+  pausaVoz = false;
+  teclado = null;
+  nivelActual = {mi, li};
+  R = rng(Date.now());
+  const corredores = [[m1n1,m1n2,m1n3],[m2barcoIni,m2barcoFin,m2largo],[m3iniciales,m3utiles,m3memorama],[m4pagina,m4orden,m4libro]];
+  corredores[mi][li]();
+}
+function cabeza(titulo, total){
+  return `<div class="cabeza"><h2>${esc(titulo)}</h2><div class="puntos-prog" aria-hidden="true" ${total<2?'hidden':''}>${Array.from({length:total},(_,i)=>`<i data-p="${i}"></i>`).join('')}</div></div>`;
+}
+function marcaProgreso(i){ $$('.puntos-prog i').forEach((el,j) => { el.className = j<i ? 'ok' : (j===i ? 'act' : ''); }); }
+function estrellasPor(errores, a=1, b=4){ return errores <= a ? 3 : errores <= b ? 2 : 1; }
+
+function terminarNivel(estrellas, aprendizaje){
+  teclado = null;
+  const {mi, li} = nivelActual;
+  const p = jugador();
+  const k = clave(mi,li);
+  const antes = p.stars[k] || 0;
+  const mejor = Math.max(antes, estrellas);
+  p.stars[k] = mejor;
+  const ganadas = estrellas*10 + (antes===0 ? 20 : 0);
+  p.shells += ganadas;
+  const nuevas = [];
+  const da = id => { if(!p.badges.includes(id)){ p.badges.push(id); nuevas.push(INSIGNIAS.find(x=>x.id===id)); } };
+  if(mi===0 && li===0) da('primer');
+  if([0,1,2].every(l => (p.stars[clave(mi,l)]||0) > 0)) da(['m1','m2','m3','m4'][mi]);
+  if(mi===3 && li===0) da('pagina');
+  if(MISIONES.every((_,m) => [0,1,2].every(l => (p.stars[clave(m,l)]||0) === 3))) da('todas');
+  guardar();
+  const hay = li < 2 ? [mi, li+1] : (mi < 3 ? [mi+1, 0] : null);
+  montar(`<div class="papel resultado" style="max-width:640px;margin:16px auto">
+    <h2>¡Nivel terminado!</h2>
+    <div class="estrellas" aria-label="${estrellas} de 3 estrellas">${[0,1,2].map(i => ESTRELLA(i<estrellas).replace('class="on"',`class="on" style="animation-delay:${i*350}ms"`)).join('')}</div>
+    <p class="chip-pts" style="font-size:1.2rem">${ICO.concha} +${ganadas} conchas</p>
+    <p style="font-size:1.15rem"><b>Aprendiste:</b> ${esc(aprendizaje)}</p>
+    ${nuevas.map(n => `<div class="insignia" style="max-width:260px;margin:10px auto">${medalla(n.color,'★')}<b>¡Nueva insignia!</b><br>${esc(n.nombre)}</div>`).join('')}
+    <div class="acciones" style="margin-top:12px">
+      ${hay ? `<button class="btn" data-a="sig">Siguiente nivel</button>` : ''}
+      <button class="btn sec" data-a="rep">Repetir</button>
+      <button class="btn mar" data-a="mapa">Volver al mapa</button>
+    </div></div>`);
+  Sonido.fanfarria(); confeti();
+  [0,1,2].slice(0,estrellas).forEach(i => setTimeout(() => Sonido.estrella(i), 350*i+200));
+  guia(estrellas===3 ? '¡Excelente trabajo! Ganaste tres estrellas.' : estrellas===2 ? '¡Muy bien! Si repites el nivel, puedes ganar tres estrellas.' : '¡Lo lograste! Practica otra vez para ganar más estrellas.');
+  if(hay) $('[data-a=sig]').onclick = () => { Sonido.toque(); iniciarNivel(hay[0], hay[1]); };
+  $('[data-a=rep]').onclick = () => { Sonido.toque(); iniciarNivel(mi, li); };
+  $('[data-a=mapa]').onclick = () => { Sonido.toque(); pantallaMapa(); };
+}
+
+/* ---------- Componente: armar un nombre con letras ---------- */
+function armarNombre(host, {palabra, guiaLetras=false, modelo='ver', extra=0, retratoDe=null, instruccion=''}){
+  return new Promise(resolve => {
+    const chars = [...palabra];
+    const pos = chars.map((c,i) => c===' ' ? null : i).filter(i => i!==null);
+    let k = 0, errores = 0, fallosAqui = 0;
+    const usadas = new Set(chars.map(c => norm(c)));
+    const sobrantes = shuffle(ALFABETO.filter(l => !usadas.has(l) && !'kwqñ'.includes(l))).slice(0, extra);
+    const fichas = shuffle([...pos.map(i => chars[i]), ...sobrantes]);
+    const sinVoz = modelo === 'escuchar' && !Voz.disponible();
+    const modo = sinVoz ? 'ojeada' : modelo;
+    host.innerHTML = `<div class="mesa">
+      <p style="margin:0;font-size:1.2rem;font-weight:700;text-align:center">${esc(instruccion)}</p>
+      ${retratoDe ? retrato(retratoDe) : ''}
+      <div class="modelo" id="modelo"></div>
+      <div class="ranuras t-l" id="ranuras">${chars.map((c,i) => c===' ' ? '<span class="ranura hueco"></span>' : `<span class="ranura" data-i="${i}">${(guiaLetras || (modo==='escuchar' && i===pos[0])) ? `<span class="guia">${esc(c)}</span>` : ''}</span>`).join('')}</div>
+      <div class="abc" aria-hidden="true">${ALFABETO.map(l => `<span data-l="${l}" class="${usadas.has(l)?'usa':''}">${l}</span>`).join('')}</div>
+      <div class="bandeja t-l" id="bandeja">${fichas.map((c,j) => tileHTML(c, hash(palabra)+j*131+7, '', 'button', `data-c="${esc(c)}" aria-label="Letra ${dilaLetra(c)}"`)).join('')}</div>
+      <div class="acciones"><button class="btn sec peq" data-a="pista">${ICO.foco.replace('<svg','<svg width="24" height="24"')} Pista</button>
+        ${modo==='escuchar' ? `<button class="btn sec peq" data-a="oir">${ICO.bocina.replace('<svg','<svg width="24" height="24"')} Escuchar el nombre</button>` : ''}
+        ${modo==='ojeada' ? `<button class="btn sec peq" data-a="ver">Ver el nombre otra vez</button>` : ''}</div>
+    </div>`;
+    const modeloEl = $('#modelo', host);
+    const mostrarModelo = () => { modeloEl.innerHTML = palabraHTML(palabra,'t-m',3); };
+    if(modo === 'ver') mostrarModelo();
+    if(modo === 'ojeada'){ mostrarModelo(); setTimeout(() => { if(modeloEl.isConnected) modeloEl.innerHTML = '<span style="opacity:.5">¿Lo recuerdas?</span>'; }, 3000); }
+    if(modo === 'escuchar') trasVoz(() => Voz.decir(`Arma el nombre ${palabra}`), 400);
+    const oir = $('[data-a=oir]', host); if(oir) oir.onclick = () => { Sonido.toque(); Voz.decir(palabra); };
+    const ver = $('[data-a=ver]', host); if(ver) ver.onclick = () => { Sonido.toque(); mostrarModelo(); setTimeout(() => { if(modeloEl.isConnected) modeloEl.innerHTML = ''; }, 2500); };
+    const necesaria = () => chars[pos[k]];
+    const marcaNecesaria = () => { host.dataset.need = k < pos.length ? chars[pos[k]] : ''; };
+    marcaNecesaria();
+    const quitarPista = () => $$('#bandeja .tile', host).forEach(t => t.classList.remove('pista'));
+    const darPista = () => { const t = $$('#bandeja .tile', host).find(t => t.dataset.c === necesaria()) || $$('#bandeja .tile', host).find(t => norm(t.dataset.c) === norm(necesaria())); if(t){ t.classList.add('pista'); t.focus({preventScroll:true}); } };
+    $('[data-a=pista]', host).onclick = () => { Sonido.toque(); errores++; darPista(); guia(`Busca la letra «${necesaria()}», ${dilaLetra(necesaria())}.`); };
+    function coloca(tile){
+      const ranura = $(`.ranura[data-i="${pos[k]}"]`, host);
+      const g = $('.guia', ranura); if(g) g.remove();
+      tile.disabled = true; tile.setAttribute('tabindex','-1');
+      volarA(tile, ranura);
+      const l = norm(tile.dataset.c);
+      k++; marcaNecesaria(); fallosAqui = 0; quitarPista(); Sonido.bien();
+      if(!pos.slice(k).some(i => norm(chars[i]) === l)){ const a = $(`.abc [data-l="${l}"]`, host); if(a) a.classList.add('lista'); }
+      if(k >= pos.length){
+        teclado = null;
+        $$('#bandeja .tile', host).forEach(t => t.disabled = true);
+        setTimeout(() => { Voz.decir(`¡${palabra}!`); $$('#ranuras .tile', host).forEach((t,i) => !reduceMotion() && t.animate && t.animate([{transform:'translateY(0)'},{transform:'translateY(-14px)'},{transform:'translateY(0)'}],{duration:420,delay:i*70})); }, 350);
+        setTimeout(() => trasVoz(() => resolve(errores), 600), 500);
+      }
+    }
+    function intenta(tile, c){
+      const n = necesaria();
+      if(c === n){ coloca(tile); return; }
+      if(norm(c) === norm(n)){
+        if(c.toLowerCase() === n.toLowerCase()){
+          // misma letra, mayúscula o minúscula diferente: no cuenta como error
+          const otra = $$('#bandeja .tile', host).find(t => !t.disabled && t.dataset.c === n);
+          if(otra){ sacudir(tile); guia(n === n.toUpperCase() ? `¡Casi! Los nombres empiezan con mayúscula. Busca la «${n}» grande.` : `¡Casi! Aquí va la «${n}» pequeña.`); Sonido.toque(); return; }
+          coloca(tile); return;
+        }
+        // misma letra pero con o sin acento
+        sacudir(tile); errores++; Sonido.mal();
+        guia(`Esa es la «${c}». Aquí va la «${n}», ${dilaLetra(n)}.`); return;
+      }
+      sacudir(tile); errores++; fallosAqui++; Sonido.mal();
+      guia(`Esa es la «${c}», ${dilaLetra(c)}. Busca la «${n}», ${dilaLetra(n)}.`);
+      if(fallosAqui >= 3) darPista();
+    }
+    $$('#bandeja .tile', host).forEach(t => t.onclick = () => { if(!t.disabled) intenta(t, t.dataset.c); });
+    teclado = e => {
+      if(e.key.length !== 1 || !/[a-zñáéíóúü]/i.test(e.key)) return;
+      const n = necesaria(); if(!n) return;
+      const libres = $$('#bandeja .tile', host).filter(t => !t.disabled);
+      if(norm(e.key) === norm(n)){
+        const t = libres.find(t => t.dataset.c === n) || libres.find(t => norm(t.dataset.c) === norm(n));
+        if(t) coloca(t);
+      } else {
+        const t = libres.find(t => norm(t.dataset.c) === norm(e.key));
+        errores++; Sonido.mal(); if(t) sacudir(t);
+        guia(`Esa es la «${e.key}». Busca la «${n}», ${dilaLetra(n)}.`);
+      }
+    };
+  });
+}
+
+/* ----- Misión 1: Taller de recortes ----- */
+async function rondaArmar(titulo, lista, aprendizaje, umbral=[1,4]){
+  montar(cabeza(titulo, lista.length) + '<div id="zona"></div>', {guiaOff:false});
+  let errores = 0;
+  for(let i=0; i<lista.length; i++){
+    marcaProgreso(i);
+    errores += await armarNombre($('#zona'), lista[i]);
+    if(!$('#zona')) return; // salió del nivel
+  }
+  marcaProgreso(lista.length);
+  terminarNivel(estrellasPor(errores, ...umbral), aprendizaje);
+}
+function m1n1(){
+  const p = jugador();
+  const cortos = shuffle(elenco().filter(x => letras(x.name).length <= 4)).slice(0,2);
+  guia(`Primero arma tu nombre: ${p.name}. Toca las letras en orden.`);
+  rondaArmar('Tu nombre y nombres cortos', [
+    {palabra:p.name, guiaLetras:true, modelo:'ver', instruccion:'Arma tu nombre. Toca las letras en orden.', retratoDe:p.name},
+    ...cortos.map(c => ({palabra:c.name, guiaLetras:true, modelo:'ver', instruccion:`Ayuda a ${c.name} a recuperar su nombre.`, retratoDe:c.name}))
+  ], 'a escribir tu nombre letra por letra y a reconocer las letras que lo forman.');
+}
+function m1n2(){
+  const ns = shuffle(elenco().filter(x => { const n = letras(x.name).length; return n>=4 && n<=7; })).slice(0,3);
+  guia('Mira el modelo y arma el nombre. ¡Cuidado, hay letras de más!');
+  rondaArmar('Copia el modelo', ns.map(c => ({palabra:c.name, modelo:'ver', extra:2, instruccion:`Arma el nombre de ${c.name}.`, retratoDe:c.name})),
+    'a copiar nombres fijándote en cada letra y en su orden.', [2,5]);
+}
+function m1n3(){
+  const ns = shuffle(elenco()).slice(0,3);
+  guia(Voz.disponible() ? 'Escucha el nombre y ármalo. Te doy la primera letra.' : 'Mira bien el nombre: se va a esconder. Luego ármalo.');
+  rondaArmar('Escucha y arma', ns.map(c => ({palabra:c.name, modelo:'escuchar', extra:3, instruccion:Voz.disponible() ? '¿Qué nombre escuchas? Ármalo.' : 'Recuerda el nombre y ármalo.', retratoDe:c.name})),
+    'a armar nombres a partir de cómo suenan.', [2,6]);
+}
+
+/* ----- Misión 2: El muelle ----- */
+function gruposPor(fn, gente){ const g = {}; for(const x of gente){ const k = fn(x.name); (g[k] = g[k] || []).push(x); } return g; }
+function m2barco(tipo){
+  const fn = tipo==='inicio' ? inicial : final_;
+  const gente = elenco();
+  const grupos = gruposPor(fn, gente);
+  const yo = fn(jugador().name);
+  let claves = Object.keys(grupos).sort((a,b) => grupos[b].length - grupos[a].length);
+  const rondas = [];
+  if(grupos[yo]) rondas.push(yo);
+  for(const c of claves){ if(rondas.length >= 2) break; if(!rondas.includes(c)) rondas.push(c); }
+  let errores = 0, r = 0;
+  const titulo = tipo==='inicio' ? 'Empiezan igual' : 'Terminan igual';
+  montar(cabeza(titulo, rondas.length) + '<div id="zona" class="mesa"></div>', {guiaOff:false});
+  function ronda(){
+    if(r >= rondas.length){ marcaProgreso(rondas.length); return terminarNivel(estrellasPor(errores,1,3), tipo==='inicio' ? 'a encontrar nombres que empiezan con la misma letra.' : 'a encontrar nombres que terminan con la misma letra.'); }
+    marcaProgreso(r);
+    const L = rondas[r];
+    const buenos = shuffle(grupos[L]).slice(0,3);
+    const otros = shuffle(gente.filter(x => fn(x.name) !== L)).slice(0, 6 - buenos.length);
+    const cartas = shuffle([...buenos, ...otros]);
+    const mostrar = tipo==='inicio' ? L.toUpperCase() : L;
+    let faltan = buenos.length;
+    const z = $('#zona');
+    z.innerHTML = `<div class="barco" id="barco"><svg viewBox="0 0 460 300" aria-hidden="true">
+        <path d="M230 20v200" stroke="#7A4B2A" stroke-width="8"/>
+        <path d="M236 30c90 30 130 100 130 160H236z" fill="#FFFDF7" stroke="#22264B" stroke-width="5"/>
+        <path d="M224 40c-70 30-100 90-100 150h100z" fill="#FFE27A" stroke="#22264B" stroke-width="5"/>
+        <path d="M40 210h380l-50 70H90z" fill="#E5487A" stroke="#22264B" stroke-width="6"/>
+        <path d="M0 290c30 0 30-10 60-10s30 10 60 10 30-10 60-10 30 10 60 10 30-10 60-10 30 10 60 10 30-10 60-10" stroke="#0F7C8A" stroke-width="6" fill="none"/></svg>
+        <span class="vela-letra" style="left:68%;top:22%">${tileHTML(mostrar, 991+r, 't-l')}</span>
+        <div class="pasaje" id="pasaje"></div></div>
+      <p style="font-size:1.25rem;font-weight:700;text-align:center;margin:0">${tipo==='inicio' ? `Sube al barco a quienes su nombre <b>empieza</b> con «${mostrar}».` : `Sube al barco a quienes su nombre <b>termina</b> con «${mostrar}».`}</p>
+      <div class="personas">${cartas.map((x,j) => `<button class="persona" data-n="${j}" aria-label="${esc(x.name)}">${retrato(x.name)}<span class="nom">${esc(x.name)}</span></button>`).join('')}</div>`;
+    guia(tipo==='inicio' ? `Este barco es de la letra ${dilaLetra(L)}. ¿Quiénes empiezan con ${dilaLetra(L)}?` : `Este barco es de la letra ${dilaLetra(L)}. ¿Quiénes terminan con ${dilaLetra(L)}?`);
+    $$('.persona', z).forEach(b => b.onclick = () => {
+      if(faltan <= 0) return;
+      const x = cartas[+b.dataset.n];
+      const l = letras(x.name);
+      const suya = tipo==='inicio' ? l[0] : l[l.length-1];
+      if(fn(x.name) === L){
+        Sonido.bien(); b.classList.add('lista'); b.disabled = true;
+        $('#pasaje').insertAdjacentHTML('beforeend', retrato(x.name,''));
+        Voz.decir(`${x.name}`);
+        if(--faltan === 0){
+          guia(`¡Todos a bordo! Todos ${tipo==='inicio'?'empiezan':'terminan'} con ${dilaLetra(L)}.`, {cola:true});
+          setTimeout(() => $('#barco')?.classList.add('zarpa'), 600);
+          trasVoz(() => { r++; ronda(); }, 2000);
+        }
+      } else {
+        errores++; Sonido.mal(); sacudir(b);
+        guia(`${x.name} ${tipo==='inicio'?'empieza':'termina'} con «${suya}», ${dilaLetra(suya)}. Este barco es de la «${mostrar}».`);
+      }
+    });
+  }
+  ronda();
+}
+const m2barcoIni = () => m2barco('inicio');
+const m2barcoFin = () => m2barco('final');
+function m2largo(){
+  const yo = jugador().name, n = letras(yo).length;
+  const gente = elenco();
+  const corto = shuffle(gente.filter(x => letras(x.name).length < n));
+  const igual = shuffle(gente.filter(x => letras(x.name).length === n));
+  const largo = shuffle(gente.filter(x => letras(x.name).length > n));
+  let cola = [...corto.slice(0,2), ...igual.slice(0,1), ...largo.slice(0,3)];
+  const resto = shuffle(gente.filter(x => !cola.includes(x)));
+  while(cola.length < 6 && resto.length) cola.push(resto.pop());
+  cola = shuffle(cola);
+  let i = 0, errores = 0;
+  montar(cabeza('¿Más largo o más corto?', cola.length) + `<div class="mesa">
+    <p style="margin:0;font-weight:700">Tu nombre tiene <b>${n}</b> letras:</p>
+    <div>${palabraHTML(yo,'t-m',5)}</div>
+    <div id="carta" style="min-height:170px;display:flex;flex-direction:column;align-items:center;gap:6px"></div>
+    <div class="zonas">
+      <button class="zona" data-z="corto">Más corto<small>que tu nombre</small></button>
+      <button class="zona" data-z="igual">Igual de largo<small>que tu nombre</small></button>
+      <button class="zona" data-z="largo">Más largo<small>que tu nombre</small></button>
+    </div></div>`, {guiaOff:false});
+  guia('Compara cada nombre con el tuyo. Cuenta sus letras y toca la isla correcta.');
+  function muestra(){
+    if(i >= cola.length){ marcaProgreso(cola.length); return terminarNivel(estrellasPor(errores,1,3), 'a comparar nombres y saber cuál es más largo o más corto contando sus letras.'); }
+    marcaProgreso(i);
+    const x = cola[i];
+    $('#carta').innerHTML = `${retrato(x.name)}${palabraHTML(x.name,'t-m',9)}`;
+    Voz.decir(x.name);
+  }
+  $$('.zona').forEach(b => b.onclick = () => {
+    if(i >= cola.length || pausaVoz) return;
+    const x = cola[i], m = letras(x.name).length;
+    const ok = m < n ? 'corto' : m === n ? 'igual' : 'largo';
+    const frase = m < n ? 'más corto' : m === n ? 'igual de largo' : 'más largo';
+    if(b.dataset.z === ok){ Sonido.bien(); guia(`¡Sí! ${x.name} tiene ${m} letras y tu nombre tiene ${n}. Es ${frase}.`); i++; pausaVoz = true; trasVoz(() => { pausaVoz = false; muestra(); }, 1300); }
+    else { errores++; Sonido.mal(); sacudir(b); guia(`Cuenta otra vez: ${x.name} tiene ${m} letras y tu nombre tiene ${n}.`); }
+  });
+  muestra();
+}
+
+/* ----- Misión 3: La oficina de correos ----- */
+function elegirDistintos(gente, cuantos, fn, excluir=[]){
+  const vistos = new Set(excluir), out = [];
+  for(const x of shuffle(gente)){ const k = fn(x.name); if(vistos.has(k)) continue; vistos.add(k); out.push(x); if(out.length >= cuantos) break; }
+  return out;
+}
+function buzonSVG(lleno){ return `<svg class="caja" viewBox="0 0 64 64" aria-hidden="true"><path d="M30 60V36" stroke="#22264B" stroke-width="5"/><path d="M8 20a12 12 0 0124 0v18H8z" fill="#0F7C8A" stroke="#22264B" stroke-width="3"/><path d="M20 8h26a12 12 0 0112 12v18H32" fill="#9EE6E0" stroke="#22264B" stroke-width="3"/><path d="M48 ${lleno?'8':'22'}V${lleno?'0':'14'}h8v6h-8" fill="#E5487A" stroke="#22264B" stroke-width="2.5"/></svg>`; }
+function m3iniciales(){
+  const yo = {name:jugador().name, yo:true};
+  const otros = elegirDistintos(elenco(), 3, inicial, [inicial(yo.name)]);
+  const buzones = shuffle([yo, ...otros]);
+  const cola = shuffle([...buzones]);
+  let i = 0, errores = 0;
+  montar(cabeza('Las iniciales', cola.length) + `<div class="mesa">
+    <div id="sobre"></div>
+    <div class="buzones">${buzones.map((x,j) => `<button class="buzon" data-j="${j}" aria-label="Buzón de ${esc(x.name)}">${buzonSVG(false)}${retrato(x.name)}<span class="nom">${esc(x.name)}</span>${x.yo?'<small>(tú)</small>':''}</button>`).join('')}</div></div>`, {guiaOff:false});
+  guia('La inicial es la primera letra del nombre. Lleva cada sobre al buzón correcto.');
+  function muestra(){
+    if(i >= cola.length){ marcaProgreso(cola.length); return terminarNivel(estrellasPor(errores,0,2), 'que la inicial es la primera letra de un nombre y sirve para marcar lo que es nuestro.'); }
+    marcaProgreso(i);
+    const L = letras(cola[i].name)[0].toUpperCase();
+    $('#sobre').innerHTML = `<div class="sobre"><small>Para:</small>${tileHTML(L, 555+i, 't-xl')}</div>`;
+    Voz.decir(`Sobre para la inicial ${dilaLetra(L)}`);
+  }
+  $$('.buzon').forEach(b => b.onclick = () => {
+    if(i >= cola.length || pausaVoz) return;
+    const x = buzones[+b.dataset.j];
+    if(norm(x.name) === norm(cola[i].name)){
+      Sonido.bien(); $('svg.caja', b).outerHTML = buzonSVG(true);
+      guia(`¡Correcto! ${x.name} empieza con ${dilaLetra(letras(x.name)[0])}.`); i++; pausaVoz = true; trasVoz(() => { pausaVoz = false; muestra(); }, 1100);
+    } else { errores++; Sonido.mal(); sacudir(b); guia(`${x.name} empieza con «${letras(x.name)[0]}». Este sobre es para la «${letras(cola[i].name)[0].toUpperCase()}».`); }
+  });
+  muestra();
+}
+const UTILES = {
+  lapiz:{n:'lápiz', svg:'<svg viewBox="0 0 120 120"><path d="M20 96l60-60 14 14-60 60H20z" fill="#FFE27A" stroke="#22264B" stroke-width="5" stroke-linejoin="round"/><path d="M80 36l8-8a10 10 0 0114 14l-8 8z" fill="#E5487A" stroke="#22264B" stroke-width="5"/><path d="M20 96v14h14z" fill="#22264B"/></svg>'},
+  cuaderno:{n:'cuaderno', svg:'<svg viewBox="0 0 120 120"><rect x="26" y="14" width="70" height="92" rx="6" fill="#0F7C8A" stroke="#22264B" stroke-width="5"/><path d="M38 14v92" stroke="#22264B" stroke-width="4"/><rect x="48" y="34" width="38" height="18" rx="3" fill="#fff" stroke="#22264B" stroke-width="3"/></svg>'},
+  mochila:{n:'mochila', svg:'<svg viewBox="0 0 120 120"><path d="M42 30a18 18 0 0136 0" fill="none" stroke="#22264B" stroke-width="6"/><rect x="24" y="30" width="72" height="80" rx="18" fill="#E5487A" stroke="#22264B" stroke-width="5"/><rect x="38" y="66" width="44" height="30" rx="8" fill="#FFA928" stroke="#22264B" stroke-width="4"/></svg>'},
+  colores:{n:'colores', svg:'<svg viewBox="0 0 120 120"><rect x="18" y="50" width="84" height="56" rx="6" fill="#FFE27A" stroke="#22264B" stroke-width="5"/><g stroke="#22264B" stroke-width="4"><path d="M30 50V22l6-10 6 10v28" fill="#E5487A"/><path d="M50 50V18l6-10 6 10v32" fill="#2FA35A"/><path d="M70 50V22l6-10 6 10v28" fill="#0F7C8A"/></g></svg>'},
+  regla:{n:'regla', svg:'<svg viewBox="0 0 120 120"><rect x="8" y="46" width="104" height="28" rx="4" fill="#C7E89B" stroke="#22264B" stroke-width="5"/><path d="M22 46v12M36 46v8M50 46v12M64 46v8M78 46v12M92 46v8" stroke="#22264B" stroke-width="3.5"/></svg>'}
+};
+async function m3utiles(){
+  const yo = jugador().name;
+  const otros = elegirDistintos(elenco(), 3, n => norm(n), [norm(yo)]).map(x => x.name);
+  const duenos = shuffle([yo, ...otros]);
+  const objs = shuffle(Object.keys(UTILES)).slice(0,4);
+  const reparto = objs.map((o,j) => ({o, d: j===0 ? yo : otros[j-1] || pick(otros)}));
+  const cola = shuffle(reparto);
+  let i = 0, errores = 0;
+  montar(cabeza('Los útiles perdidos', cola.length + 1) + `<div class="mesa" id="mesa">
+    <div id="objeto" class="objeto"></div>
+    <div class="buzones">${duenos.map((d,j) => `<button class="buzon" data-j="${j}" aria-label="${esc(d)}">${retrato(d)}<span class="nom">${esc(d)}</span>${d===yo?'<small>(tú)</small>':''}</button>`).join('')}</div></div>`, {guiaOff:false});
+  guia('Cada útil tiene una etiqueta con el nombre de su dueño. Léela y devuélvelo.');
+  await new Promise(res => {
+    function muestra(){
+      if(i >= cola.length){ res(); return; }
+      marcaProgreso(i);
+      const c = cola[i];
+      $('#objeto').innerHTML = `${UTILES[c.o].svg}<span class="etiqueta">${esc(c.d)}</span>`;
+      Voz.decir(`¿De quién es este ${UTILES[c.o].n}?`);
+    }
+    $$('.buzon').forEach(b => b.onclick = () => {
+      if(i >= cola.length || pausaVoz) return;
+      const d = duenos[+b.dataset.j];
+      if(d === cola[i].d){ Sonido.bien(); guia(`¡Sí! La etiqueta dice ${d}.`); i++; pausaVoz = true; trasVoz(() => { pausaVoz = false; muestra(); }, 1000); }
+      else { errores++; Sonido.mal(); sacudir(b); guia(`Mira la etiqueta: empieza con «${letras(cola[i].d)[0]}». ¿Quién se llama así?`); }
+    });
+    muestra();
+  });
+  if(!$('#mesa')) return;
+  marcaProgreso(cola.length);
+  const z = $('#mesa');
+  z.innerHTML = `<div class="objeto">${UTILES.cuaderno.svg}</div><div id="zona2" style="width:100%"></div>`;
+  guia('¡Ahora marca tu cuaderno con tu nombre para que no se pierda!');
+  errores += await armarNombre($('#zona2'), {palabra:yo, modelo:'nada', extra:2, instruccion:'Escribe tu nombre en la etiqueta de tu cuaderno.'});
+  terminarNivel(estrellasPor(errores,1,4), 'a leer nombres en etiquetas y a usar tu nombre para marcar tus útiles.');
+}
+const CARINO = [['Ana','Anita'],['Juan','Juanito'],['Rosa','Rosita'],['Pablo','Pablito'],['Paco','Paquito'],['Carmen','Carmencita'],['Lupe','Lupita'],['Beto','Betito']];
+function m3memorama(){
+  const pares = shuffle(CARINO).slice(0,4);
+  const cartas = shuffle(pares.flatMap((p,j) => [{t:p[0], j},{t:p[1], j}]));
+  let abiertas = [], encontrados = 0, intentos = 0, bloqueo = false;
+  montar(cabeza('Nombres de cariño', 1) + `<div class="mesa">
+    <p style="margin:0;font-size:1.2rem;font-weight:700;text-align:center">Encuentra cada nombre con su forma de cariño. Por ejemplo: Ana y Anita.</p>
+    <div class="memo">${cartas.map((c,k) => `<button class="carta" data-k="${k}" aria-label="Carta ${k+1}"><span class="cara dorso">${ICO.concha.replace(/width="24" height="24"/,'width="48" height="48"')}</span><span class="cara frente">${esc(c.t)}</span></button>`).join('')}</div></div>`, {guiaOff:false});
+  guia('Voltea dos cartas. Si son el nombre y su forma de cariño, ¡se quedan!');
+  $$('.carta').forEach(b => b.onclick = () => {
+    if(bloqueo || b.classList.contains('vuelta')) return;
+    const c = cartas[+b.dataset.k];
+    b.classList.add('vuelta'); b.setAttribute('aria-label', c.t); Sonido.hoja(); Voz.decir(c.t);
+    abiertas.push([b,c]);
+    if(abiertas.length === 2){
+      intentos++; bloqueo = true;
+      const [[b1,c1],[b2,c2]] = abiertas; abiertas = [];
+      if(c1.j === c2.j){
+        setTimeout(() => { b1.classList.add('par'); b2.classList.add('par'); Sonido.bien();
+          const [n,d] = pares[c1.j]; guia(`¡Par! A ${n} le dicen ${d} de cariño.`); bloqueo = false;
+          if(++encontrados === pares.length){ marcaProgreso(1); trasVoz(() => terminarNivel(intentos<=6?3:intentos<=9?2:1, 'que los nombres tienen formas de cariño, llamadas diminutivos, como Anita o Juanito.'), 1500); }
+        }, 500);
+      } else {
+        setTimeout(() => { Sonido.mal(); b1.classList.remove('vuelta'); b2.classList.remove('vuelta'); b1.setAttribute('aria-label','Carta'); b2.setAttribute('aria-label','Carta'); bloqueo = false; }, 1100);
+      }
+    }
+  });
+}
+
+/* ----- Misión 4: La biblioteca ----- */
+const GUSTOS = ['suena bonito','es corto','es largo','es de alguien de mi familia','es diferente','me lo dicen con cariño'];
+const QUIEN = ['mi mamá','mi papá','mi abuela','mi abuelo','mi tía o mi tío','otra persona','toda mi familia'];
+function m4pagina(){
+  const p = jugador(); const pg = p.page = p.page || {};
+  pg.gusta = pg.gusta || [];
+  montar(cabeza('Mi página', 1) + `<div class="hoja" id="hoja">
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:6px">${retrato(p.name)}<div>${palabraHTML(p.name,'t-l',2)}</div></div>
+    <div class="fila"><b>Me llamo</b><span style="font-size:1.4rem;font-weight:800">${esc(p.name)}</span></div>
+    <div class="fila"><b>Significa</b><div><input class="texto" id="sig" maxlength="80" placeholder="Pregunta en casa qué significa tu nombre" value="${esc(pg.significa||'')}">
+      <div class="opciones" style="margin-top:8px"><button class="op" data-casa aria-pressed="${pg.significa==='Lo voy a preguntar en casa'}">Lo voy a preguntar en casa</button></div></div></div>
+    <div class="fila"><b>Me gusta porque</b><div class="opciones" id="gustos">${GUSTOS.map(g => `<button class="op" data-g="${esc(g)}" aria-pressed="${pg.gusta.includes(g)}">${esc(g)}</button>`).join('')}</div></div>
+    <div class="fila"><b>Me lo puso</b><div class="opciones" id="quien">${QUIEN.map(q => `<button class="op" data-q="${esc(q)}" aria-pressed="${pg.puso===q}">${esc(q)}</button>`).join('')}</div></div>
+    <div class="fila"><b>De cariño me dicen</b><input class="texto" id="car" maxlength="24" placeholder="(si quieres)" value="${esc(pg.carino||'')}"></div>
+    <div class="acciones" style="margin-top:14px"><button class="btn" data-a="guardar">Guardar mi página</button></div>
+  </div>`, {guiaOff:false});
+  guia('Completa tu página del Nombrario. Una persona adulta te puede ayudar a escribir.');
+  $('[data-casa]').onclick = e => { Sonido.toque(); const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', on); $('#sig').value = on ? 'Lo voy a preguntar en casa' : ''; };
+  $$('#gustos .op').forEach(b => b.onclick = () => { Sonido.toque(); b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); });
+  $$('#quien .op').forEach(b => b.onclick = () => { Sonido.toque(); $$('#quien .op').forEach(x => x.setAttribute('aria-pressed','false')); b.setAttribute('aria-pressed','true'); });
+  $('[data-a=guardar]').onclick = () => {
+    const gusta = $$('#gustos .op[aria-pressed=true]').map(b => b.dataset.g);
+    const q = $('#quien .op[aria-pressed=true]');
+    if(!gusta.length){ Sonido.mal(); sacudir($('#gustos')); guia('Elige por lo menos una razón por la que te gusta tu nombre.'); return; }
+    if(!q){ Sonido.mal(); sacudir($('#quien')); guia('Elige quién te puso tu nombre. Si no lo sabes, pregunta en casa y elige «otra persona».'); return; }
+    pg.significa = $('#sig').value.trim().slice(0,80); pg.gusta = gusta; pg.puso = q.dataset.q; pg.carino = $('#car').value.trim().slice(0,24);
+    guardar();
+    terminarNivel(3, 'a presentarte con tu nombre y a contar qué significa y por qué te gusta.');
+  };
+}
+function m4orden(){
+  const yo = {name:jugador().name, yo:true};
+  const rondas = [ elegirDistintos(elenco(), 4, inicial), [yo, ...elegirDistintos(elenco(), 5, inicial, [inicial(yo.name)])] ];
+  let r = 0, errores = 0;
+  montar(cabeza('En orden alfabético', rondas.length) + '<div id="zona" class="mesa"></div>', {guiaOff:false});
+  guia('En el Nombrario los nombres van en orden alfabético, como el abecedario. Toca primero el nombre que empieza con la letra que va antes.');
+  function ronda(){
+    if(r >= rondas.length){ marcaProgreso(rondas.length); return terminarNivel(estrellasPor(errores,1,4), 'a ordenar nombres según el abecedario, mirando su primera letra.'); }
+    marcaProgreso(r);
+    const gente = rondas[r];
+    const orden = [...gente].sort((a,b) => ALFABETO.indexOf(inicial(a.name)) - ALFABETO.indexOf(inicial(b.name)));
+    let k = 0;
+    const z = $('#zona');
+    z.innerHTML = `<div class="abc" id="abc">${ALFABETO.map(l => `<span data-l="${l}" class="${gente.some(g=>inicial(g.name)===l)?'usa':''}">${l}</span>`).join('')}</div>
+      <div class="estante">${orden.map((_,j) => `<span class="lomo" data-s="${j}">${j+1}</span>`).join('')}</div>
+      <div class="personas" id="cartas">${shuffle(gente).map(x => `<button class="persona" data-n="${esc(x.name)}" aria-label="${esc(x.name)}">${retrato(x.name)}<span class="nom">${esc(x.name)}</span></button>`).join('')}</div>`;
+    $$('#cartas .persona').forEach(b => b.onclick = () => {
+      const x = gente.find(g => g.name === b.dataset.n);
+      const toca = orden[k];
+      if(x === toca){
+        Sonido.bien(); const slot = $(`.lomo[data-s="${k}"]`); slot.textContent = ''; b.disabled = true; volarA(b, slot);
+        const a = $(`#abc [data-l="${inicial(x.name)}"]`); if(a) a.classList.add('lista');
+        k++;
+        if(k >= orden.length){ guia('¡El estante quedó en orden alfabético!'); trasVoz(() => { r++; ronda(); }, 1500); }
+      } else {
+        errores++; Sonido.mal(); sacudir(b);
+        const lx = inicial(x.name), lt = inicial(toca.name);
+        guia(`Todavía no. «${lx}» va después de «${lt}» en el abecedario. Busca el nombre que empieza con la letra que va primero.`);
+      }
+    });
+  }
+  ronda();
+}
+function paginasNombrario(){
+  const p = jugador(), pg = p.page || {};
+  const yo = {name:p.name, yo:true, pg};
+  const todos = [yo, ...elenco()].sort((a,b) => ordenAlfa(a.name, b.name));
+  return todos;
+}
+function hojaHTML(x){
+  if(x.yo){
+    const pg = x.pg || {};
+    return `<div class="hoja"><div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">${retrato(x.name)}${palabraHTML(x.name,'t-l',2)}</div>
+      <div class="fila"><b>Me llamo</b><span>${esc(x.name)}</span></div>
+      <div class="fila"><b>Significa</b><span>${esc(pg.significa || 'Lo voy a preguntar en casa')}</span></div>
+      <div class="fila"><b>Me gusta porque</b><span>${esc((pg.gusta||[]).join(', ') || '—')}</span></div>
+      <div class="fila"><b>Me lo puso</b><span>${esc(pg.puso || '—')}</span></div>
+      ${pg.carino ? `<div class="fila"><b>De cariño me dicen</b><span>${esc(pg.carino)}</span></div>` : ''}</div>`;
+  }
+  return `<div class="hoja"><div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">${retrato(x.name)}${palabraHTML(x.name,'t-l',2)}</div>
+    <div class="fila"><b>Me llamo</b><span>${esc(x.name)}</span></div>
+    <div class="fila"><b>Significa</b><span>${esc(x.mean || 'Lo va a preguntar en casa')}</span></div></div>`;
+}
+function m4libro(){
+  const pags = paginasNombrario();
+  let i = -1;
+  montar(cabeza('Nuestro Nombrario', 1) + `<div id="libro"></div>
+    <div class="libro-nav"><button class="btn sec" data-a="ant" aria-label="Página anterior">◀</button><span id="num" style="font-weight:800;min-width:90px;text-align:center"></span><button class="btn sec" data-a="sig" aria-label="Página siguiente">▶</button></div>
+    <div class="acciones" style="margin-top:12px"><button class="btn sec peq" data-a="imp">Imprimir el Nombrario</button><button class="btn" data-a="fin" hidden>Presentar el Nombrario</button></div>`, {guiaOff:false});
+  const pinta = () => {
+    const L = $('#libro');
+    if(i < 0) L.innerHTML = `<div class="hoja" style="text-align:center;padding:40px 20px">${palabraHTML('Nombrario','t-xl',4)}<p style="font-size:1.3rem;font-weight:700">de la Isla de los Nombres</p><p>${pags.length} nombres en orden alfabético</p></div>`;
+    else { L.innerHTML = hojaHTML(pags[i]); Voz.decir(pags[i].name); }
+    $('#num').textContent = i < 0 ? 'Portada' : `${i+1} de ${pags.length}`;
+    if(i === pags.length-1){ $('[data-a=fin]').hidden = false; guia('¡Llegaste al final! Toca «Presentar el Nombrario».'); }
+  };
+  const mover = d => { const n = Math.max(-1, Math.min(pags.length-1, i+d)); if(n !== i){ i = n; Sonido.hoja(); pinta(); } };
+  $('[data-a=ant]').onclick = () => mover(-1);
+  $('[data-a=sig]').onclick = () => mover(1);
+  $('[data-a=imp]').onclick = imprimirNombrario;
+  $('[data-a=fin]').onclick = () => terminarNivel(3, 'a armar un libro de nombres ordenado y a presentarlo ante otras personas.');
+  teclado = e => { if(e.key==='ArrowRight') mover(1); if(e.key==='ArrowLeft') mover(-1); };
+  let x0 = null; const L = $('#libro');
+  L.addEventListener('pointerdown', e => x0 = e.clientX);
+  L.addEventListener('pointerup', e => { if(x0 !== null && Math.abs(e.clientX-x0) > 50) mover(e.clientX < x0 ? 1 : -1); x0 = null; });
+  guia('Hojea el Nombrario con las flechas. Busca tu página.');
+  pinta();
+}
+function imprimirNombrario(){
+  const pags = paginasNombrario();
+  $('#impresion').innerHTML = `<div class="hoja" style="text-align:center">${palabraHTML('Nombrario','t-xl',4)}<p style="font-size:1.3rem;font-weight:700">de la Isla de los Nombres</p></div>` + pags.map(hojaHTML).join('');
+  setTimeout(() => window.print(), 100);
+}
+
+/* ===================== OTRAS PANTALLAS ===================== */
+function pantallaInsignias(){
+  const p = jugador();
+  montar(`<div class="papel" style="max-width:900px;margin:10px auto"><h2>Mis insignias</h2>
+    <p>${p.badges.length} de ${INSIGNIAS.length} insignias · ${totalEstrellas()} de 36 estrellas · ${p.shells} conchas</p>
+    <div class="insignias">${INSIGNIAS.map(b => `<div class="insignia ${p.badges.includes(b.id)?'':'no'}">${medalla(b.color, p.badges.includes(b.id)?'★':'?')}<b>${esc(b.nombre)}</b><br><small>${esc(b.d)}</small></div>`).join('')}</div>
+    <h3 style="margin-top:20px">Mis estrellas por nivel</h3>
+    <table class="tabla"><tbody>${MISIONES.map((m,mi) => `<tr><th>${esc(m.nombre)}</th>${m.niveles.map((n,li) => `<td>${esc(n.t)}<br><span style="color:#E08A00;font-size:1.2rem">${estrellasTxt(estrellasDe(mi,li))}</span></td>`).join('')}</tr>`).join('')}</tbody></table>
+    <div class="acciones" style="margin-top:16px"><button class="btn mar" data-a="mapa">Volver al mapa</button><button class="btn sec" data-a="cambiar">Cambiar de jugador</button></div></div>`);
+  $('[data-a=mapa]').onclick = pantallaMapa;
+  $('[data-a=cambiar]').onclick = () => { DB.current = null; guardar(); pantallaPerfiles(); };
+  guia(`Llevas ${p.badges.length} insignias. ¡Sigue explorando la isla!`);
+}
+function interruptor(id, etiqueta, valor){ return `<div class="ajuste"><span id="l-${id}">${etiqueta}</span><button class="interruptor" role="switch" aria-checked="${valor}" aria-labelledby="l-${id}" data-s="${id}"></button></div>`; }
+function modalAjustes(){
+  const s = DB.settings;
+  const voces = Voz.voces();
+  const actual = Voz.actual();
+  const etiqueta = v => `${v.nombre} (${v.lang})${v.natural ? ' · muy natural' : ''}${v.internet ? ' · requiere internet' : ''}`;
+  const v = modal(`<h2>Ajustes</h2>
+    ${interruptor('sound','Efectos de sonido', s.sound)}
+    ${interruptor('music','Música', s.music)}
+    ${interruptor('voice','Voz de Tuga', s.voice)}
+    <div class="ajuste" style="flex-wrap:wrap">
+      <label for="selvoz" style="flex:1 1 100%">Elige la voz de Tuga</label>
+      ${voces.length ? `<select id="selvoz" class="texto" style="flex:1 1 260px">${voces.map(x => `<option value="${esc(x.nombre)}" ${x.nombre===actual?'selected':''}>${esc(etiqueta(x))}</option>`).join('')}</select>
+      <button class="btn sec peq" data-a="probar">${ICO.bocina.replace('<svg','<svg width="22" height="22"')} Probar voz</button>` : '<p style="margin:0">Este dispositivo no tiene voces en español. Pida a una persona adulta que instale una (vea «Docentes y familias»).</p>'}
+    </div>
+    <div class="ajuste"><span id="l-vel">Velocidad de la voz</span><div class="opciones" role="radiogroup" aria-labelledby="l-vel">
+      ${[[0.85,'Lenta'],[0.95,'Normal'],[1.05,'Rápida']].map(([r,t]) => `<button class="op" role="radio" data-r="${r}" aria-pressed="${Math.abs((s.rate||0.95)-r)<.01}" aria-checked="${Math.abs((s.rate||0.95)-r)<.01}">${t}</button>`).join('')}
+    </div></div>
+    <p style="font-size:.95rem;color:var(--tinta-suave)">Las voces marcadas como «muy natural» suenan menos robóticas. Si la voz suena robótica, consulte la sección «Una voz más natural» en «Docentes y familias».</p>
+    ${interruptor('contrast','Alto contraste', s.contrast)}
+    <div class="acciones" style="margin-top:16px;justify-content:space-between"><button class="btn sec peq" data-a="cambiar">Cambiar de jugador</button><button class="btn peq" data-a="cerrar">Listo</button></div>`);
+  $$('[data-s]', v).forEach(b => b.onclick = () => { const k = b.dataset.s; s[k] = !s[k]; b.setAttribute('aria-checked', s[k]); guardar(); aplicarAjustes(); if(k==='music') Sonido.musica(s.music); if(k==='voice' && !s.voice) Voz.callar(); Sonido.toque(); });
+  const sel = $('#selvoz', v);
+  if(sel){
+    sel.onchange = () => { s.voiceName = sel.value; guardar(); Voz.probar(sel.value); };
+    $('[data-a=probar]', v).onclick = () => Voz.probar(sel.value);
+  }
+  $$('[data-r]', v).forEach(b => b.onclick = () => { s.rate = +b.dataset.r; guardar(); $$('[data-r]', v).forEach(x => { const on = x === b; x.setAttribute('aria-pressed', on); x.setAttribute('aria-checked', on); }); Voz.probar(sel ? sel.value : null); });
+  $('[data-a=cerrar]', v).onclick = cerrarModal;
+  $('[data-a=cambiar]', v).onclick = () => { cerrarModal(); DB.current = null; guardar(); pantallaPerfiles(); };
+}
+function aplicarAjustes(){ document.body.classList.toggle('contraste', !!DB.settings.contrast); }
+
+function pantallaDocentes(){
+  teclado = null; Sonido.musica(false);
+  const ps = Object.entries(DB.players);
+  $('#topbar').hidden = true;
+  const st = $('#stage');
+  st.innerHTML = `<div class="screen"><div class="papel" style="max-width:960px;margin:10px auto">
+    <h2>Docentes y familias</h2>
+    <h3>Ficha pedagógica</h3>
+    <table class="tabla"><tbody>
+      <tr><th>Juego</th><td>001 · Nombrario: la Isla de los Nombres</td></tr>
+      <tr><th>Fase y grado</th><td>Fase 3 · Primer grado de primaria</td></tr>
+      <tr><th>Campo formativo</th><td>Lenguajes</td></tr>
+      <tr><th>Proyecto</th><td><i>Libro de proyectos de aula. Primer grado</i>, «Nombrario del grupo», páginas 18 a 25 (escenario aula). El proyecto también remite a <i>Nuestros saberes</i> para el significado de los nombres propios.</td></tr>
+      <tr><th>Contenido</th><td>Escritura de nombres en la lengua materna (Programa Sintético de la Fase 3, p. 24).</td></tr>
+      <tr><th>PDA de 1.º (síntesis)</th><td>Escribe su nombre y lo compara con el de sus compañeros; lo usa para indicar autoría, marcar sus útiles y registrar asistencia. Identifica nombres más largos o más cortos que el suyo, nombres que empiezan o terminan con la misma letra, sus iniciales y el diminutivo de su nombre. Consulte la redacción completa en el Programa Sintético.</td></tr>
+      <tr><th>Ejes articuladores del proyecto</th><td>Interculturalidad crítica; Apropiación de las culturas a través de la lectura y la escritura; Artes y experiencias estéticas.</td></tr>
+    </tbody></table>
+    <h3 style="margin-top:16px">Cómo se relaciona cada misión con el proyecto</h3>
+    <table class="tabla"><thead><tr><th>Misión</th><th>Fase del proyecto</th><th>Qué se trabaja</th></tr></thead><tbody>
+      <tr><td>Taller de recortes</td><td>Identificamos</td><td>Armar el nombre con letras recortadas (collage) y reconocer en el abecedario las letras que se necesitan.</td></tr>
+      <tr><td>El muelle</td><td>Recuperamos</td><td>Comparar nombres: inicio igual, final igual, más largo o más corto.</td></tr>
+      <tr><td>La oficina de correos</td><td>Nos acercamos</td><td>Iniciales, uso del nombre para marcar útiles y nombres de cariño (diminutivos).</td></tr>
+      <tr><td>La biblioteca</td><td>Integramos y difundimos</td><td>Esquema personal (me llamo, significa, me gusta porque, me lo puso), orden alfabético y presentación del Nombrario.</td></tr>
+    </tbody></table>
+    <p><b>Sugerencia:</b> antes de la misión «La biblioteca», pida a cada niña y niño que pregunte en casa por qué le pusieron su nombre y qué significa, como propone el proyecto.</p>
+
+    <h3 style="margin-top:16px">Una voz más natural para Tuga</h3>
+    <p>El juego no trae grabaciones: usa las voces que tiene instalado el dispositivo, así puede decir cualquier nombre del grupo sin internet. La calidad depende del equipo y del navegador. Después de instalar una voz, cierre y vuelva a abrir el juego, y elíjala en <b>Ajustes › Elige la voz de Tuga</b> con el botón «Probar voz».</p>
+    <table class="tabla"><tbody>
+      <tr><th>Con internet (la más natural)</th><td>Abra el juego en <b>Microsoft Edge</b> y elija «Microsoft Dalia Online (Natural)» o «Microsoft Jorge Online (Natural)», de español de México. Estas voces necesitan conexión; si se cae el internet, el juego cambia solo a una voz instalada.</td></tr>
+      <tr><th>iPhone o iPad (sin internet)</th><td>Ajustes › Accesibilidad › Contenido leído › Voces › Español (México). Descargue una voz <b>Mejorada</b> o <b>Premium</b> (por ejemplo, Paulina) con Wi-Fi. Luego abra el juego en Safari.</td></tr>
+      <tr><th>Mac (sin internet)</th><td>En Ajustes del Sistema › Accesibilidad › Contenido leído, administre las voces del sistema y descargue una voz en español «Mejorada» o «Premium».</td></tr>
+      <tr><th>Android (sin internet)</th><td>Actualice «Servicios de voz de Google» en Google Play. En los ajustes de Texto a voz (la ruta cambia según la marca), elija el motor de Google e instale los datos de voz en español.</td></tr>
+      <tr><th>Windows (sin internet)</th><td>Configuración › Hora e idioma › Voz › Agregar voces: español (México), voces Sabina o Raúl. Son más robóticas que las de Edge con internet.</td></tr>
+    </tbody></table>
+
+    <h3 style="margin-top:16px">Modo demostración (para grabar video)</h3>
+    <p>Un cursor virtual juega las 4 misiones y sus 12 niveles sin errores, a ritmo de niño, mientras usted graba la pantalla. Usa un jugador temporal y solo los personajes de la isla (nunca los nombres de su grupo), y al terminar no queda nada guardado. Para detenerla, pulse <b>Esc</b> o el botón «Detener demostración».</p>
+    <div class="opciones" style="align-items:center;gap:12px">
+      <label>Nombre del jugador: <input class="texto" id="demo-nombre" maxlength="12" value="Luna" style="width:160px;display:inline-block"></label>
+      <label>Ritmo: <select class="texto" id="demo-ritmo" style="width:auto;display:inline-block">
+        <option value="2000">Lento (2 s entre letras)</option>
+        <option value="1500" selected>Niño (1.5 s entre letras)</option>
+        <option value="1000">Ágil (1 s entre letras)</option></select></label>
+      <label><input type="checkbox" id="demo-rotulos" checked> Mostrar rótulos de cada paso</label>
+      <label><input type="checkbox" id="demo-boton"> Ocultar el botón «Detener» (usar Esc)</label>
+    </div>
+    <p><button class="btn mar" data-a="demo">Iniciar demostración</button></p>
+    <p style="font-size:.95rem;color:var(--tinta-suave)">Consejo: también puede abrir el archivo agregando <b>#demo</b> al final de la dirección en el navegador. Grabe en pantalla completa (F11) con la voz y el sonido activados. La demostración completa dura unos 15 minutos con el ritmo «Niño».</p>
+
+    <h3 style="margin-top:16px">Nombres del grupo</h3>
+    <p>Escriba los nombres de sus alumnas y alumnos, uno por renglón. Con 8 o más nombres, los habitantes de la isla serán su grupo. Con menos, se mezclan con los personajes de la isla. Los nombres se guardan solo en este dispositivo.</p>
+    <textarea class="texto" id="clase" rows="6" placeholder="Ana&#10;Diego&#10;Yaretzi">${esc((DB.classNames||[]).join('\n'))}</textarea>
+    <div class="acciones" style="justify-content:flex-start;margin-top:8px"><button class="btn peq" data-a="gclase">Guardar nombres del grupo</button><button class="btn sec peq" data-a="bclase">Usar solo los personajes de la isla</button></div>
+
+    <h3 style="margin-top:16px">Avance de jugadores en este dispositivo</h3>
+    ${ps.length ? `<table class="tabla"><thead><tr><th>Nombre</th><th>Estrellas</th><th>Niveles terminados</th><th>Insignias</th><th></th></tr></thead><tbody>
+      ${ps.map(([id,p]) => `<tr><td>${esc(p.name)}</td><td>${totalEstrellas(p)} / 36</td><td>${Object.values(p.stars).filter(x=>x>0).length} / 12</td><td>${p.badges.length} / ${INSIGNIAS.length}</td><td><button class="btn sec peq" data-borrar="${id}">Borrar</button></td></tr>`).join('')}</tbody></table>` : '<p>Todavía no hay jugadores.</p>'}
+    <div class="acciones" style="justify-content:space-between;margin-top:16px"><button class="btn sec peq" data-a="todo">Borrar todo el progreso</button><button class="btn mar" data-a="salir">Volver al juego</button></div>
+  </div></div>`;
+  guia(null);
+  $('[data-a=gclase]').onclick = () => {
+    const ns = $('#clase').value.split('\n').map(s => capital(s.trim().replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]/g,'').replace(/\s+/g,' ').slice(0,14))).filter(s => letras(s).length >= 2);
+    DB.classNames = [...new Set(ns)]; guardar(); Sonido.bien(); pantallaDocentes();
+  };
+  $('[data-a=bclase]').onclick = () => { DB.classNames = []; guardar(); Sonido.toque(); pantallaDocentes(); };
+  $$('[data-borrar]').forEach(b => b.onclick = () => {
+    const id = b.dataset.borrar;
+    if(b.dataset.ok !== '1'){ b.dataset.ok = '1'; b.textContent = '¿Seguro? Toque otra vez'; return; }
+    delete DB.players[id]; if(DB.current === id) DB.current = null; guardar(); pantallaDocentes();
+  });
+  $('[data-a=todo]').onclick = e => {
+    const b = e.currentTarget;
+    if(b.dataset.ok !== '1'){ b.dataset.ok = '1'; b.textContent = '¿Seguro? Se borrarán todos los jugadores. Toque otra vez'; return; }
+    const ajustes = DB.settings, clase = DB.classNames; DB = nuevoDB(); DB.settings = ajustes; DB.classNames = clase; guardar(); pantallaDocentes();
+  };
+  $('[data-a=salir]').onclick = pantallaPortada;
+  $('[data-a=demo]').onclick = () => Demo.iniciar({nombre: $('#demo-nombre').value, ritmo: +$('#demo-ritmo').value, rotulos: $('#demo-rotulos').checked, ocultarBoton: $('#demo-boton').checked});
+}
+
+
+/* ===================== MODO DEMOSTRACIÓN =====================
+   Un cursor virtual juega las 12 misiones sin errores, a ritmo de niño, para grabar la pantalla.
+   Usa un jugador temporal y los personajes de la isla. No guarda nada en el dispositivo. */
+const Demo = (() => {
+  let activo = false, cancelado = false, ultimoClic = 0, respaldo = null;
+  let cfg = {nombre:'Luna', ritmo:1500, rotulos:true, ocultarBoton:false};
+  let cur = null, pos = {x: innerWidth/2, y: innerHeight/2};
+  const CANCELADA = 'demo-cancelada';
+
+  async function pausa(ms){ const fin = Date.now() + ms; while(Date.now() < fin){ if(cancelado) throw new Error(CANCELADA); await espera(Math.min(80, fin - Date.now())); } if(cancelado) throw new Error(CANCELADA); }
+  async function esperar(fn, max=15000){ const t0 = Date.now(); while(Date.now() - t0 < max){ const r = fn(); if(r) return r; await pausa(100); } throw new Error('La demostración no encontró el siguiente paso.'); }
+  async function esperarVoz(max=7000){ max = Math.max(max, 20000); await pausa(300); const t0 = Date.now(); while(DB.settings.voice && 'speechSynthesis' in window && (speechSynthesis.speaking || Voz.hablando()) && Date.now() - t0 < max) await pausa(120); }
+  function rotulo(t, sub=''){ const r = $('#demo-rotulo'); if(!cfg.rotulos || !t){ r.hidden = true; return; } r.hidden = false; r.innerHTML = esc(t) + (sub ? `<small>${esc(sub)}</small>` : ''); }
+
+  function crearCursor(){
+    cur = document.createElement('div'); cur.id = 'demo-cursor';
+    cur.innerHTML = `<span class="onda"></span><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 4l20 12-9 2.2 5.6 9.4-3.8 2.2-5.6-9.4L6 27z" fill="#fff" stroke="#22264B" stroke-width="2.2" stroke-linejoin="round"/></svg><span class="cuenta"></span>`;
+    document.body.appendChild(cur);
+    pos = {x: innerWidth/2, y: innerHeight/2};
+    cur.style.transform = `translate(${pos.x}px,${pos.y}px)`;
+  }
+  function centro(el){ const r = el.getBoundingClientRect(); return {x: r.left + r.width/2, y: r.top + r.height/2}; }
+  async function mover(el){
+    if(!el) throw new Error('La demostración no encontró dónde tocar.');
+    const r0 = el.getBoundingClientRect();
+    if(r0.top < 70 || r0.bottom > innerHeight - 110){ el.scrollIntoView({block:'center', behavior: reduceMotion() ? 'auto' : 'smooth'}); await pausa(500); }
+    const c = centro(el);
+    const d = Math.hypot(c.x - pos.x, c.y - pos.y);
+    const dur = Math.round(Math.min(1100, Math.max(420, 300 + d * 0.9)));
+    cur.animate([{transform:`translate(${pos.x}px,${pos.y}px)`},{transform:`translate(${c.x}px,${c.y}px)`}],{duration:dur, easing:'cubic-bezier(.45,.05,.25,1)', fill:'forwards'});
+    pos = c;
+    await pausa(dur);
+  }
+  async function tocar(el, {ritmo=cfg.ritmo} = {}){
+    await mover(el);
+    const falta = ritmo - (Date.now() - ultimoClic);
+    await pausa(Math.max(180, falta));
+    cur.classList.add('pulsa');
+    $('.onda', cur).animate([{transform:'scale(.3)',opacity:.9},{transform:'scale(1.4)',opacity:0}],{duration:450,easing:'ease-out'});
+    await pausa(110);
+    el.click();
+    ultimoClic = Date.now();
+    await pausa(120);
+    cur.classList.remove('pulsa');
+  }
+  async function contar(tiles){
+    const b = $('.cuenta', cur);
+    for(let i = 0; i < tiles.length; i++){ await mover(tiles[i]); b.style.display = 'grid'; b.textContent = i + 1; Sonido.toque(); await pausa(Math.round(cfg.ritmo * 0.45)); }
+    await pausa(500); b.style.display = 'none';
+  }
+
+  /* --- resolvedores por tipo de pantalla --- */
+  async function armar(host){
+    await esperar(() => host.isConnected && host.dataset.need);
+    await esperarVoz(6000);
+    await pausa(900); // tiempo para mirar el modelo
+    while(host.isConnected && host.dataset.need){
+      const n = host.dataset.need;
+      const libres = $$('#bandeja .tile', host).filter(t => !t.disabled);
+      const t = libres.find(t => t.dataset.c === n) || libres.find(t => norm(t.dataset.c) === norm(n));
+      await tocar(t);
+      await pausa(150);
+    }
+    await pausa(1700);
+  }
+  async function nivelArmar(selector){
+    while(!$('.resultado')){
+      const host = $(selector);
+      if(host && host.dataset.need){ await armar(host); continue; }
+      await pausa(150);
+    }
+  }
+  async function nivelBarco(tipo){
+    const fn = tipo === 'inicio' ? inicial : final_;
+    while(!$('.resultado')){
+      const barco = $('#barco');
+      if(!barco || barco.classList.contains('zarpa')){ await pausa(150); continue; }
+      await esperarVoz(6000); await pausa(600);
+      const L = norm($('.vela-letra .tile', barco).textContent);
+      rotulo(tipo === 'inicio' ? `Buscamos nombres que empiezan con «${$('.vela-letra .tile', barco).textContent}»` : `Buscamos nombres que terminan con «${$('.vela-letra .tile', barco).textContent}»`, 'Mira la primera o la última letra de cada nombre');
+      for(const b of $$('.personas .persona')){
+        if(b.disabled) continue;
+        if(fn(b.getAttribute('aria-label')) === L) await tocar(b, {ritmo: cfg.ritmo * 1.3});
+      }
+      await esperar(() => !barco.isConnected || $('.resultado'), 8000);
+    }
+  }
+  async function nivelLargo(){
+    let ultimo = null;
+    while(!$('.resultado')){
+      const pal = $('#carta .palabra');
+      if(!pal || pal === ultimo){ await pausa(150); continue; }
+      ultimo = pal;
+      await esperarVoz(4000); await pausa(500);
+      const nombre = pal.getAttribute('aria-label'), m = letras(nombre).length, n = letras(jugador().name).length;
+      rotulo(`Contamos las letras de ${nombre}`, `Tu nombre tiene ${n} letras`);
+      await contar($$('.tile', pal));
+      const z = m < n ? 'corto' : m === n ? 'igual' : 'largo';
+      rotulo(`${nombre} tiene ${m} letras`, m < n ? 'Es más corto que tu nombre' : m === n ? 'Es igual de largo que tu nombre' : 'Es más largo que tu nombre');
+      await tocar($(`[data-z="${z}"]`), {ritmo: cfg.ritmo * 1.2});
+      await esperar(() => $('.resultado') || ($('#carta .palabra') && $('#carta .palabra') !== ultimo), 15000);
+    }
+  }
+  async function nivelIniciales(){
+    let ultimo = null;
+    while(!$('.resultado')){
+      const t = $('#sobre .tile');
+      if(!t || t === ultimo){ await pausa(150); continue; }
+      ultimo = t;
+      await esperarVoz(4000); await pausa(400);
+      rotulo(`El sobre es para la inicial «${t.textContent}»`, 'Busca el nombre que empieza con esa letra');
+      const b = $$('.buzon').find(b => inicial(b.getAttribute('aria-label').replace('Buzón de ','')) === norm(t.textContent));
+      await tocar(b, {ritmo: cfg.ritmo * 1.3});
+      await esperar(() => $('.resultado') || ($('#sobre .tile') && $('#sobre .tile') !== ultimo), 15000);
+    }
+  }
+  async function nivelUtiles(){
+    let ultimo = null;
+    while(!$('#zona2') && !$('.resultado')){
+      const e = $('.etiqueta');
+      if(!e || e === ultimo){ await pausa(150); continue; }
+      ultimo = e;
+      await esperarVoz(4000); await pausa(400);
+      rotulo(`La etiqueta dice: ${e.textContent}`, 'Devuelve el útil a su dueño');
+      await tocar($$('.buzon').find(b => b.getAttribute('aria-label') === e.textContent), {ritmo: cfg.ritmo * 1.3});
+      await esperar(() => $('#zona2') || ($('.etiqueta') && $('.etiqueta') !== ultimo), 15000);
+    }
+    rotulo('Ahora marcamos el cuaderno con nuestro nombre', 'Toca las letras en orden');
+    await nivelArmar('#zona2');
+  }
+  async function nivelMemorama(){
+    await esperarVoz(5000); await pausa(600);
+    const cartas = $$('.carta');
+    const txt = cartas.map(c => $('.frente', c).textContent);
+    const par = t => { for(const [a,b] of CARINO){ if(a === t) return b; if(b === t) return a; } };
+    const hechas = new Set();
+    for(let i = 0; i < cartas.length; i++){
+      if(hechas.has(i)) continue;
+      const j = txt.findIndex((t,k) => k !== i && !hechas.has(k) && t === par(txt[i]));
+      rotulo(`${txt[i]} y ${txt[j]}`, 'Un nombre y su forma de cariño');
+      await tocar(cartas[i], {ritmo: cfg.ritmo});
+      await tocar(cartas[j], {ritmo: cfg.ritmo});
+      hechas.add(i); hechas.add(j);
+      await pausa(1200); await esperarVoz(3000);
+    }
+  }
+  async function nivelPagina(){
+    await esperarVoz(6000); await pausa(800);
+    rotulo('Mi página del Nombrario', 'Significa: lo preguntamos en casa');
+    await tocar($('[data-casa]'));
+    rotulo('Mi página del Nombrario', '¿Por qué me gusta mi nombre?');
+    await tocar($('#gustos .op'));
+    rotulo('Mi página del Nombrario', '¿Quién me puso mi nombre?');
+    await tocar($('#quien .op'));
+    rotulo('Mi página del Nombrario', 'Guardamos la página');
+    await tocar($('[data-a=guardar]'));
+  }
+  async function nivelOrden(){
+    let ultimo = null;
+    while(!$('.resultado')){
+      const c = $('#cartas');
+      if(!c || c === ultimo){ await pausa(150); continue; }
+      ultimo = c;
+      await esperarVoz(7000); await pausa(600);
+      const botones = $$('.persona', c).sort((a,b) => ALFABETO.indexOf(inicial(a.dataset.n)) - ALFABETO.indexOf(inicial(b.dataset.n)));
+      for(const b of botones){
+        rotulo(`Sigue «${inicial(b.dataset.n)}»: ${b.dataset.n}`, 'Ordenamos los nombres según el abecedario');
+        await tocar(b, {ritmo: cfg.ritmo * 1.3});
+      }
+      await esperar(() => $('.resultado') || ($('#cartas') && $('#cartas') !== ultimo), 15000);
+    }
+  }
+  async function nivelLibro(){
+    await esperarVoz(5000); await pausa(1200);
+    rotulo('Hojeamos el Nombrario', 'Los nombres están en orden alfabético');
+    while($('[data-a=fin]') && $('[data-a=fin]').hidden){
+      await tocar($('[data-a=sig]'), {ritmo: cfg.ritmo * 1.6});
+      await esperarVoz(3000);
+    }
+    await pausa(800);
+    rotulo('¡Terminamos el Nombrario!', 'Lo presentamos a la comunidad');
+    await tocar($('[data-a=fin]'));
+  }
+  const NIVELES = [[() => nivelArmar('#zona'), () => nivelArmar('#zona'), () => nivelArmar('#zona')],
+                   [() => nivelBarco('inicio'), () => nivelBarco('final'), nivelLargo],
+                   [nivelIniciales, nivelUtiles, nivelMemorama],
+                   [nivelPagina, nivelOrden, nivelLibro]];
+  const PISTAS = [['Toca las letras en orden','Mira el modelo: hay letras de más','Escucha el nombre y ármalo'],
+                  ['Busca la primera letra de cada nombre','Busca la última letra de cada nombre','Cuenta las letras y compara con tu nombre'],
+                  ['La inicial es la primera letra del nombre','Lee la etiqueta de cada útil','Encuentra cada nombre con su forma de cariño'],
+                  ['Me llamo, significa, me gusta porque, me lo puso','Sigue el abecedario','Hojea el libro de los nombres']];
+
+  async function guion(){
+    rotulo('Nombrario: la Isla de los Nombres', 'Juego 001 · Primer grado · Lenguajes');
+    pantallaPortada(); $('#demo-rotulo').hidden = !cfg.rotulos;
+    await pausa(3200);
+    await tocar($('[data-a=jugar]'));
+    await esperar(() => $('.teclado'));
+    rotulo('Paso 1: escribe tu nombre', 'Toca las letras de tu nombre');
+    await esperarVoz(5000); await pausa(600);
+    for(const ch of cfg.nombre.toLowerCase()){
+      const k = $(`.teclado [data-t="${ch}"]`) || $(`.teclado [data-t="${norm(ch)}"]`);
+      if(k) await tocar(k);
+    }
+    rotulo('Paso 1: escribe tu nombre', 'Toca «Listo»');
+    await tocar($('[data-a=listo]'));
+    await esperar(() => $('[data-a=ir]'));
+    rotulo('Tuga, la tortuga del muelle, nos pide ayuda', 'El viento revolvió las letras de los nombres');
+    await esperarVoz(12000); await pausa(800);
+    await tocar($('[data-a=ir]'));
+    for(let mi = 0; mi < MISIONES.length; mi++){
+      await esperar(() => $(`.lugar[data-m="${mi}"]`));
+      rotulo(`Misión ${mi+1}: ${MISIONES[mi].nombre}`, MISIONES[mi].intro);
+      await esperarVoz(4000); await pausa(1000);
+      await tocar($(`.lugar[data-m="${mi}"]`));
+      await esperar(() => $('.velo .nivel'));
+      await esperarVoz(8000); await pausa(800);
+      await tocar($('.velo .nivel[data-l="0"]'));
+      for(let li = 0; li < 3; li++){
+        rotulo(`Misión ${mi+1} · Nivel ${li+1}: ${MISIONES[mi].niveles[li].t}`, PISTAS[mi][li]);
+        await esperar(() => $('.cabeza'));
+        await NIVELES[mi][li]();
+        await esperar(() => $('.resultado'));
+        rotulo(`¡Nivel ${li+1} terminado!`, 'Tres estrellas y conchas para la colección');
+        await pausa(2600); await esperarVoz(5000); await pausa(900);
+        if(li < 2) await tocar($('[data-a=sig]'));
+        else if(mi < MISIONES.length - 1){ rotulo('Regresamos al mapa de la isla', `Sigue: ${MISIONES[mi+1].nombre}`); await tocar($('[data-a=mapa]')); }
+      }
+    }
+    rotulo('Mis insignias', 'Completamos las 12 misiones de la isla');
+    await tocar($('[data-ir="insignias"]'));
+    await pausa(1500); await esperarVoz(5000);
+    rotulo('¡Fin de la demostración!', 'Ahora te toca jugar a ti');
+    await mover($('[data-a=mapa]'));
+  }
+
+  function terminar(){
+    if(!activo) return;
+    activo = false; cancelado = true; MODO_DEMO = false;
+    Voz.callar(); Sonido.musica(false);
+    cur && cur.remove(); cur = null;
+    $('#demo-detener')?.remove(); $('#demo-portada')?.remove();
+    $('#demo-rotulo').hidden = true;
+    document.body.classList.remove('demo','con-rotulos');
+    cerrarModal();
+    if(respaldo){ DB = respaldo; respaldo = null; }
+    aplicarAjustes();
+    pantallaPortada();
+  }
+  async function iniciar(opciones = {}){
+    if(activo) return;
+    cfg = Object.assign(cfg, opciones);
+    cfg.nombre = capital((cfg.nombre || 'Luna').trim().replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/g,'').slice(0,12)) || 'Luna';
+    respaldo = JSON.parse(JSON.stringify(DB));
+    DB = nuevoDB(); DB.settings = Object.assign({}, respaldo.settings); DB.classNames = []; // solo personajes de la isla
+    MODO_DEMO = true; activo = true; cancelado = false; ultimoClic = 0; teclado = null;
+    cerrarModal(); aplicarAjustes();
+    document.body.classList.add('demo');
+    document.body.classList.toggle('con-rotulos', !!cfg.rotulos);
+    pantallaPortada(); guia(null);
+    crearCursor();
+    if(!cfg.ocultarBoton){ const b = document.createElement('button'); b.id = 'demo-detener'; b.textContent = 'Detener demostración (Esc)'; b.onclick = terminar; document.body.appendChild(b); }
+    Sonido.desbloquear();
+    // cuenta regresiva para empezar a grabar
+    const ov = document.createElement('div'); ov.id = 'demo-portada';
+    document.body.appendChild(ov);
+    try{
+      for(let i = 5; i >= 1; i--){ ov.innerHTML = `<div><p style="font-size:1.4rem;font-weight:700">Empieza a grabar tu pantalla.<br>La demostración comienza en</p><div class="num">${i}</div></div>`; Sonido.toque(); await pausa(1000); }
+      ov.remove();
+      await guion();
+    }catch(e){
+      if(e.message !== CANCELADA){ rotulo('La demostración se detuvo', e.message); await espera(2500); terminar(); }
+    }
+  }
+  document.addEventListener('keydown', e => { if(activo && e.key === 'Escape'){ e.stopPropagation(); terminar(); } }, true);
+  return { iniciar, terminar, activo: () => activo };
+})();
+
+/* ===================== ARRANQUE ===================== */
+aplicarAjustes();
+pantallaPortada();
+if(/^#demo/i.test(location.hash)){
+  // Abrir el archivo con «#demo» al final de la dirección muestra un botón para iniciar la demostración.
+  const ov = document.createElement('div'); ov.id = 'demo-portada';
+  ov.innerHTML = `<div><h2 style="color:#fff">Modo demostración</h2><p style="font-size:1.2rem">Prepara la grabación de pantalla y toca el botón.</p><button class="btn" style="font-size:1.4rem">Iniciar demostración</button></div>`;
+  document.body.appendChild(ov);
+  $('button', ov).onclick = () => { ov.remove(); Demo.iniciar(); };
+}
+document.addEventListener('visibilitychange', () => { if(document.hidden) Voz.callar(); });
+</script>
+</body>
+</html>
