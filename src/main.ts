@@ -1,8 +1,11 @@
 import Phaser from 'phaser';
-import '@fontsource/fredoka/500.css';
-import '@fontsource/fredoka/600.css';
-import { W, H, C } from './ui/estilo';
+import '@fontsource/fredoka/latin-500.css';
+import '@fontsource/fredoka/latin-600.css';
+import '@fontsource/andika/latin-400.css';
+import '@fontsource/andika/latin-700.css';
+import { C } from './ui/estilo';
 import { registrarJuego } from './core/juego';
+import { activarEscala, tamanoJuego } from './core/escala';
 import { Arranque } from './escenas/Arranque';
 import { Portada } from './escenas/Portada';
 import { Jugador } from './escenas/Jugador';
@@ -15,28 +18,33 @@ import { Telon } from './escenas/Telon';
 import { Voz } from './core/voz';
 
 async function iniciar() {
-  // La fuente debe estar lista antes de crear textos en el canvas
+  // Las fuentes deben estar listas antes de crear textos en el canvas
   try {
     await Promise.race([
-      Promise.all([document.fonts.load('600 40px Fredoka', 'Ñañá'), document.fonts.load('500 40px Fredoka', 'Ñañá')]),
+      Promise.all([
+        document.fonts.load('600 40px Fredoka', 'Ñañá'), document.fonts.load('500 40px Fredoka', 'Ñañá'),
+        document.fonts.load('700 40px Andika', 'Ñañágá'), document.fonts.load('400 40px Andika', 'Ñañágá'),
+      ]),
       new Promise(r => setTimeout(r, 2500)),
     ]);
   } catch { /* seguimos con la fuente de respaldo */ }
 
+  const [w, h] = tamanoJuego();
   const juego = new Phaser.Game({
     type: Phaser.AUTO,
     parent: 'juego',
-    width: W,
-    height: H,
+    width: w,
+    height: h,
     backgroundColor: C.marOsc,
+    // El tamaño del juego sigue la proporción de la pantalla (ver core/escala.ts): FIT ya no deja barras.
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-    render: { antialias: true, roundPixels: false },
+    render: { antialias: true, roundPixels: false, powerPreference: 'low-power' },
     input: { activePointers: 2 },
-    audio: { disableWebAudio: false },
     // el orden importa: Guia y Telon se dibujan encima de todo
     scene: [Arranque, Portada, Jugador, Historia, Mapa, Taller, Resultado, Guia, Telon],
   });
   registrarJuego(juego);
+  activarEscala(juego);
   (window as any).__nombrario = juego; // para depurar desde la consola
   document.addEventListener('visibilitychange', () => { if (document.hidden) Voz.callar(); });
 }

@@ -10,9 +10,11 @@
     "build:unico": "tsc --noEmit && vite build --mode unico",
     "preview": "vite preview --host",
     "check": "tsc --noEmit",
-    "assets": "python3 herramientas/procesar_assets.py && python3 herramientas/procesar_audio.py"
+    "assets": "python3 herramientas/procesar_assets.py && python3 herramientas/procesar_audio.py && python3 herramientas/vectorizar.py",
+    "vectores": "python3 herramientas/vectorizar.py"
   },
   "dependencies": {
+    "@fontsource/andika": "^5.3.1",
     "@fontsource/fredoka": "^5.3.1",
     "phaser": "^4.2.1"
   },

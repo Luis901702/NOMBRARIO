@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Procesa el arte de assets/arte/ -> src/recursos/img/*.webp
+Procesa el arte de assets/arte/ -> assets/procesado/img/*.webp (paso previo a vectorizar.py)
 
 - Quita el fondo blanco solo donde toca el borde (flood fill), así los blancos
   internos (nubes, ojos de Tuga, papel blanco) se conservan.
@@ -21,7 +21,7 @@ from PIL import Image
 
 RAIZ = Path(__file__).resolve().parent.parent
 ARTE = RAIZ / "assets" / "arte"
-SALIDA = RAIZ / "src" / "recursos" / "img"
+SALIDA = RAIZ / "assets" / "procesado" / "img"   # intermedio: de aquí sale el SVG (vectorizar.py)
 
 # -------- configuración por archivo --------
 # tipo: "fondo" (sin recorte de fondo) | "sprite" | "hoja"

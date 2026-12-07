@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
 Procesa assets/audio/ -> src/recursos/audio/
+- Pesos objetivo: música ~64 kbps estéreo, ambientes ~48 kbps mono, efectos ~48 kbps mono.
 - Música y ambientes: normalización de sonoridad en dos pasadas (lineal, no cambia
   la dinámica ni rompe el loop) -> .ogg (sin huecos al repetir) + .mp3 (respaldo Safari).
 - Efectos: quita silencio inicial, normaliza pico a -3 dBFS, mono -> .mp3 + .ogg.
@@ -28,12 +29,12 @@ def medir(src, lufs):
     return json.loads(js[-1])
 
 
-def normalizar_largo(src, nombre, lufs):
+def normalizar_largo(src, nombre, lufs, calidad="0", kbps="64k", mono=False):
     m = medir(src, lufs)
     filtro = (f"loudnorm=I={lufs}:TP=-2:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:"
               f"measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true")
-    ff("-i", str(src), "-af", filtro + ",aresample=44100", "-c:a", "libvorbis", "-q:a", "3", str(SALIDA / f"{nombre}.ogg"))
-    ff("-i", str(src), "-af", filtro + ",aresample=44100", "-c:a", "libmp3lame", "-b:a", "112k", str(SALIDA / f"{nombre}.mp3"))
+    ff("-i", str(src), "-af", filtro + ",aresample=44100", *(["-ac", "1"] if mono else []), "-c:a", "libvorbis", "-q:a", calidad, str(SALIDA / f"{nombre}.ogg"))
+    ff("-i", str(src), "-af", filtro + ",aresample=44100", *(["-ac", "1"] if mono else []), "-c:a", "libmp3lame", "-b:a", kbps, str(SALIDA / f"{nombre}.mp3"))
     return m["input_i"]
 
 
@@ -47,8 +48,8 @@ def normalizar_sfx(src, nombre):
     ganancia = -3.0 - pico(src)
     filtro = (f"silenceremove=start_periods=1:start_threshold=-50dB,volume={ganancia:.2f}dB,"
               "afade=t=out:st=0:d=0.001,aresample=44100")
-    ff("-i", str(src), "-af", filtro, "-ac", "1", "-c:a", "libmp3lame", "-b:a", "80k", str(SALIDA / f"{nombre}.mp3"))
-    ff("-i", str(src), "-af", filtro, "-ac", "1", "-c:a", "libvorbis", "-q:a", "3", str(SALIDA / f"{nombre}.ogg"))
+    ff("-i", str(src), "-af", filtro, "-ac", "1", "-c:a", "libmp3lame", "-b:a", "48k", str(SALIDA / f"{nombre}.mp3"))
+    ff("-i", str(src), "-af", filtro, "-ac", "1", "-c:a", "libvorbis", "-q:a", "0", str(SALIDA / f"{nombre}.ogg"))
     return ganancia
 
 
@@ -62,7 +63,8 @@ def main():
         if cat == "musica" and nombre.startswith("jingle"):
             print(f"  jingle   {nombre:<26} entrada {normalizar_largo(src, nombre, JINGLE_LUFS)} LUFS")
         elif cat in OBJETIVO:
-            print(f"  {cat:<8} {nombre:<26} entrada {normalizar_largo(src, nombre, OBJETIVO[cat])} LUFS")
+            mono = cat == "ambiente"
+            print(f"  {cat:<8} {nombre:<26} entrada {normalizar_largo(src, nombre, OBJETIVO[cat], '-1' if mono else '0', '48k' if mono else '64k', mono)} LUFS")
         elif cat == "sfx":
             print(f"  sfx      {nombre:<26} ganancia {normalizar_sfx(src, nombre):+.1f} dB")
         elif cat == "voz":
