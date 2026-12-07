@@ -107,11 +107,25 @@ export function capa(scene: Scene, pts: Pt[], color: number, o: { sombra?: numbe
   return g;
 }
 
+/** Degradado vertical como imagen (textura de 4x256 en caché).
+ *  Funciona igual en WebGL y en Canvas: fillGradientStyle solo existe en WebGL, y Phaser
+ *  cae a Canvas en equipos sin WebGL (tablets viejas). */
+export function degradado(scene: Scene, x: number, y: number, w: number, h: number, arriba: number, abajo: number) {
+  const key = `degr_${arriba.toString(16)}_${abajo.toString(16)}`;
+  if (!scene.textures.exists(key)) {
+    const tx = scene.textures.createCanvas(key, 4, 256)!;
+    const ctx = tx.getContext();
+    const gr = ctx.createLinearGradient(0, 0, 0, 256);
+    const hex = (c: number) => '#' + c.toString(16).padStart(6, '0');
+    gr.addColorStop(0, hex(arriba)); gr.addColorStop(1, hex(abajo));
+    ctx.fillStyle = gr; ctx.fillRect(0, 0, 4, 256);
+    tx.refresh();
+  }
+  return scene.add.image(x, y, key).setOrigin(0, 0).setDisplaySize(w, h);
+}
+
 export function cielo(scene: Scene, W: number, H: number, arriba: number, abajo: number) {
-  const g = scene.add.graphics();
-  g.fillGradientStyle(arriba, arriba, abajo, abajo, 1);
-  g.fillRect(0, 0, W, H);
-  return g;
+  return degradado(scene, 0, 0, W, H, arriba, abajo);
 }
 
 /** Banda ondulada (ola o colina) desde y hacia abajo hasta yFondo. */
@@ -249,11 +263,13 @@ export function mesa(scene: Scene, x: number, y: number, w: number, h: number, s
 
 /** Pared con rayas suaves y una ventana con cielo. */
 export function pared(scene: Scene, W: number, H: number, alto: number) {
+  const c = scene.add.container(0, 0);
+  c.add(degradado(scene, 0, 0, W, alto, 0xffefc4, 0xf6dca0));
   const g = scene.add.graphics();
-  g.fillGradientStyle(0xffefc4, 0xffefc4, 0xf6dca0, 0xf6dca0, 1).fillRect(0, 0, W, alto);
   g.fillStyle(0xffffff, 0.18);
   for (let x = 0; x < W; x += 64) g.fillRect(x, 0, 26, alto);
-  return g;
+  c.add(g);
+  return c;
 }
 
 export function ventana(scene: Scene, x: number, y: number, w: number, h: number) {
@@ -261,8 +277,8 @@ export function ventana(scene: Scene, x: number, y: number, w: number, h: number
   const g = scene.add.graphics();
   g.fillStyle(C.tinta, 0.2).fillRect(-w / 2 + 10, -h / 2 + 14, w, h);
   g.fillStyle(0x8a5a32, 1).fillRect(-w / 2 - 14, -h / 2 - 14, w + 28, h + 28);
-  g.fillGradientStyle(0x9ee6e0, 0x9ee6e0, 0xfff3dc, 0xfff3dc, 1).fillRect(-w / 2, -h / 2, w, h);
   c.add(g);
+  c.add(degradado(scene, -w / 2, -h / 2, w, h, 0x9ee6e0, 0xfff3dc));
   c.add(banda(scene, { y: h * 0.22, x0: -w / 2, x1: w / 2, yFondo: h / 2, amp: 10, largo: 60, color: C.mar, seed: 21, sombra: 0 }));
   c.add(scene.add.graphics().fillStyle(0x8a5a32, 1).fillRect(-7, -h / 2, 14, h).fillRect(-w / 2, -7, w, 14));
   return c;

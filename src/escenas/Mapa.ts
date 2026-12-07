@@ -3,7 +3,7 @@
 import Phaser from 'phaser';
 import { C, CSS, txt } from '../ui/estilo';
 import { BotonPapel, panel, velo, aparecer } from '../ui/componentes';
-import { banda, grano, nube, rizos } from '../ui/papel';
+import { banda, degradado, grano, nube, rizos } from '../ui/papel';
 import { barra } from '../ui/barra';
 import { areaJuego } from '../ui/layout';
 import { Audio } from '../core/audio';
@@ -31,7 +31,7 @@ export class Mapa extends Phaser.Scene {
     Audio.tocarAmbiente('ambiente_isla');
 
     /* ---- mar en capas de papel ---- */
-    this.add.graphics().fillGradientStyle(0x1a95a1, 0x1a95a1, C.marOsc, C.marOsc, 1).fillRect(0, 0, W, H);
+    degradado(this, 0, 0, W, H, 0x1a95a1, C.marOsc);
     const tonos = [0x1b9aa5, 0x168d99, 0x12828e, 0x0f7c8a, 0x0d7280, 0x0b6874];
     const n = Math.max(6, Math.round(H / 170));
     for (let i = 0; i < n; i++) {

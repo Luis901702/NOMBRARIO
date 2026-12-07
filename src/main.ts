@@ -30,8 +30,10 @@ async function iniciar() {
   } catch { /* seguimos con la fuente de respaldo */ }
 
   const [w, h] = tamanoJuego();
+  // ?render=canvas fuerza el renderizador Canvas (útil para grabar el video tutorial sin GPU)
+  const params = new URLSearchParams(location.search);
   const juego = new Phaser.Game({
-    type: Phaser.AUTO,
+    type: params.get('render') === 'canvas' ? Phaser.CANVAS : Phaser.AUTO,
     parent: 'juego',
     width: w,
     height: h,
