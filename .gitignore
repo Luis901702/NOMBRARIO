@@ -2,3 +2,5 @@ node_modules/
 dist/
 dist-unico/
 .revision/
+video_tutorial
+herramientas/video/node_modules

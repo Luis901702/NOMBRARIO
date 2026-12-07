@@ -18,6 +18,9 @@ Las misiones 2 a 4 aparecen en el mapa y se desbloquean, pero todavía no se pue
 - Probado en PC 16:9, tablet 4:3, tablet vertical, celular vertical y celular horizontal, con el flujo completo hasta el resultado.
 - Peso de `dist/`: ~9.5 MB (JS 1.4 MB, SVG 3 MB, audio ogg+mp3 4.9 MB; el navegador descarga solo un formato de audio).
 
+## Video tutorial
+Doble clic en `GRABAR_VIDEO.bat`: graba en una sola toma en vivo el video «Cómo se juega, paso a paso» con tu GPU. Detalles en `herramientas/video/LEEME.md`.
+
 ## Desarrollar (en Windows)
 ```
 npm install

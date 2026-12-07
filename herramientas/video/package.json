@@ -1,0 +1,11 @@
+{
+  "name": "nombrario-grabar-video",
+  "private": true,
+  "type": "module",
+  "description": "Graba el video tutorial de Nombrario en una toma continua (lo usa GRABAR_VIDEO.bat)",
+  "scripts": { "grabar": "node grabar.mjs" },
+  "dependencies": {
+    "ffmpeg-static": "5.3.0",
+    "playwright-core": "1.65.2"
+  }
+}

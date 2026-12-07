@@ -1,18 +1,18 @@
-# Video tutorial «Cómo se juega, paso a paso» (en progreso)
+# Video tutorial «Cómo se juega, paso a paso»
 
-Graba el juego real cuadro por cuadro con Playwright (reloj falso → 30 fps exactos), con una manita que
-muestra cada toque y subtítulos en una franja inferior. Cada escena sale en su propio MP4 y al final
-`mezclar.py` une todo y arma el audio con la música y los efectos del juego en sus tiempos exactos.
+Doble clic en **`GRABAR_VIDEO.bat`** (en la raíz del proyecto).
 
-- `overlay.js`  se inyecta en la página: juego de 1920x900 + franja de 180 px, azar con semilla, voz simulada, registro de sonidos.
-- `motor.py`    grabadora (cuadros, mano, subtítulos, tarjetas fijas).
-- `guion.py`    guion: Empezar → Nivel 1 → Nivel 2 → Nivel 3 → cierre.
-- `mezclar.py`  audio + unión + capítulos → `Nombrario_tutorial.mp4`.
+- La primera vez instala `playwright-core` y `ffmpeg-static` (unos 80 MB, solo una vez).
+- Abre tu Chrome (o Edge si no hay Chrome) con tu GPU y el juego se juega solo siguiendo el guion.
+- Graba **una sola toma en vivo** a 30 fps, de corrido, como cualquier tutorial: la manita muestra
+  cada toque, la franja de abajo lleva los subtítulos y las tarjetas de capítulo salen encima del juego.
+- Al terminar arma el audio con la música y los efectos del juego en sus tiempos reales, más la
+  **voz de Tuga** con la voz en español de Windows (si está instalada; si no, queda con subtítulos).
+- Resultado: `video_tutorial/Nombrario_tutorial.mp4` (~3.5 min, 1920x1080, con capítulos).
 
-Requisitos: servir `dist/` en http://localhost:8765, Python 3 + playwright + numpy, ffmpeg, Chrome.
-Usa `?render=canvas` porque sin GPU el renderizador Canvas es ~10x más rápido.
+Mientras graba: no minimices la ventana ni la uses. Dura unos 4 minutos.
 
-## Estado (7 dic 2026)
-- Grabados: título, Empezar, Nivel 1. Falta: Nivel 2, Nivel 3, cierre y mezcla.
-- Pendiente: en el Nivel 1 el subtítulo no cambia mientras se arman los nombres de los amigos (revisar `decir`).
-- Idea: grabar en una PC con GPU (WebGL real) para que sea mucho más rápido.
+Opciones: `GRABAR_VIDEO.bat --navegador msedge` · `--canvas` (equipos sin GPU) · `--ventana-oculta`.
+
+El guion está al final de `grabar.mjs` (sección GUION): textos de subtítulos, pausas y velocidad de la manita.
+Los nombres salen siempre iguales (azar con semilla), así cada grabación es repetible.
