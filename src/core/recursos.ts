@@ -27,7 +27,18 @@ export const AVATARES = Object.keys(VECTORES).filter(k => k.startsWith('avatar_'
 /** Escala de rasterizado del SVG (1 = tamaño de origen). Más alto = más nítido en pantallas grandes. */
 const ESCALA: Record<string, number> = { mapa_isla: 1.25, tuga_saluda: 1.1, tuga_vista_01: 1.1, tuga_vista_02: 1.1, tuga_vista_03: 1.1 };
 
+/** En el HTML de un solo archivo Vite incrusta los SVG como «data:image/svg+xml,<texto>»,
+ *  pero el cargador de Phaser espera base64 (usa atob). Se convierten aquí. */
+function urlSvg(url: string) {
+  const pre = 'data:image/svg+xml,';
+  if (!url.startsWith(pre)) return url;
+  const texto = decodeURIComponent(url.slice(pre.length));
+  const bytes = new TextEncoder().encode(texto);
+  let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return 'data:image/svg+xml;base64,' + btoa(bin);
+}
+
 export function cargarTodo(scene: Phaser.Scene) {
-  for (const [k, url] of Object.entries(VECTORES)) scene.load.svg(k, url, { scale: ESCALA[k] ?? 1.2 });
+  for (const [k, url] of Object.entries(VECTORES)) scene.load.svg(k, urlSvg(url), { scale: ESCALA[k] ?? 1.2 });
   for (const [k, urls] of Object.entries(AUDIOS)) scene.load.audio(k, urls);
 }
