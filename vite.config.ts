@@ -3,13 +3,13 @@ import { viteSingleFile } from 'vite-plugin-singlefile';
 
 // `npm run build`        -> dist/        (carpeta para servidor o PWA)
 // `npm run build:unico`  -> dist-unico/  (un solo HTML con todo dentro, funciona sin servidor)
-// Nombres de archivo estables (sin hash): al recompilar se sobrescriben en lugar de acumularse.
+// Nombres de archivo estables (sin hash).
 export default defineConfig(({ mode }) => ({
   base: './',
   plugins: mode === 'unico' ? [viteSingleFile()] : [],
   build: {
     outDir: mode === 'unico' ? 'dist-unico' : 'dist',
-    emptyOutDir: false,
+    emptyOutDir: true,   // borra lo viejo en cada compilación (evita que se cuelen audios o imágenes que ya no se usan)
     chunkSizeWarningLimit: 4000,
     assetsInlineLimit: mode === 'unico' ? 200_000_000 : 4096,
     rollupOptions: {
