@@ -20,7 +20,7 @@ export default defineConfig(({ mode }) => ({
       },
     },
   },
-  // 5173 suele estar ocupado por otros proyectos
-  server: { host: true, port: 5180, strictPort: false },
-  preview: { host: true, port: 4321 },
+    // Puertos del catálogo NEM: dev 48+juego, preview 49+juego, INICIAR.bat 47+juego (juego 001)
+  server: { host: true, port: 48001, strictPort: false },
+  preview: { host: true, port: 49001, strictPort: false },
 }));

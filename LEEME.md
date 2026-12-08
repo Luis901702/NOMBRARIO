@@ -4,7 +4,7 @@ Juego 001 del catálogo NEM · Fase 3 · 1.º de primaria · Lenguajes.
 Rediseño con Phaser 4 + TypeScript + Vite. **La parte pedagógica es la misma del original** (`referencia_original/`).
 
 ## Jugar
-- **Doble clic en `INICIAR.bat`** → abre `http://localhost:4321` (servidor sin dependencias, solo necesita Node).
+- **Doble clic en `INICIAR.bat`** → abre `http://localhost:47001` (servidor sin dependencias, solo necesita Node).
 - **Sin servidor:** abre `dist-unico/Nombrario.html` en Chrome o Edge (todo va dentro del archivo, ~11 MB).
 
 ## Qué incluye esta muestra
@@ -24,7 +24,7 @@ Doble clic en `GRABAR_VIDEO.bat`: graba en una sola toma en vivo el video «Cóm
 ## Desarrollar (en Windows)
 ```
 npm install
-npm run dev          # http://localhost:5180 con recarga en vivo
+npm run dev          # http://localhost:48001 con recarga en vivo
 npm run build        # -> dist/
 npm run build:unico  # -> dist-unico/index.html (renómbralo a Nombrario.html)
 ```
